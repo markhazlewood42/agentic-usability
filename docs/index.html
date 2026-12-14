@@ -875,57 +875,6 @@
   </section>
 
   <section>
-    <h2>Core concepts</h2>
-    <p>Vocabulary the framework builds on. Each concept either originates in the literature (cited) or is a synthesis the framework owns.</p>
-    <div class="concepts-grid">
-      <div class="concept-card">
-        <h3>Agent-Computer Interface (ACI)</h3>
-        <p>The designed surface an agent reads, calls, and interprets. Coined by Yang et al. (SWE-agent, 2024). Interface design alone, independent of the model, materially lifts task success.</p>
-      </div>
-      <div class="concept-card">
-        <h3>Schema-as-prompt</h3>
-        <p>Every field name, type, and enum value in a tool schema is consumed by an LLM as natural language. There's no separation between "API contract" and "instructions to the model." The contract is a prompt fragment.</p>
-      </div>
-      <div class="concept-card">
-        <h3>Tool name as primary affordance</h3>
-        <p>Empirically, tool names have stronger influence on agent selection than descriptions (ToolTweak, 2025). Rename-not-redocument has more impact.</p>
-      </div>
-      <div class="concept-card">
-        <h3>Context economy</h3>
-        <p>Every token in a tool spec or response payload competes for finite context window space. Information density per token is a usability axis, the way visual hierarchy is for human UIs.</p>
-      </div>
-      <div class="concept-card">
-        <h3>Error as second-chance prompt</h3>
-        <p>Errors aren't just diagnostics. They're another input to the agent's next decision. A structured error enables ~100% recovery. A 500 with a string body forces blind retry or hallucination.</p>
-      </div>
-      <div class="concept-card">
-        <h3>pass^k reliability</h3>
-        <p>From &tau;-bench (Yao et al., 2024): the probability the agent succeeds consistently across k attempts. Frontier agents: pass^1 &asymp; 50%, pass^8 &lt; 25%. The gap is the reliability tax, much of it attributable to interface ambiguity.</p>
-      </div>
-      <div class="concept-card">
-        <h3>Reliability tax</h3>
-        <p>Framework-coined term. The amount of agent failure attributable to interface ambiguity rather than model capability. Improving the surface reduces the tax even when the model stays the same.</p>
-      </div>
-      <div class="concept-card">
-        <h3>Surface vs. capability</h3>
-        <p>A platform can fetch contacts (capability). Its particular set of endpoints, parameter names, error shapes, and docs is the surface. Most benchmarks measure both tangled together. This framework separates them.</p>
-      </div>
-      <div class="concept-card">
-        <h3>CLI-as-native-affordance</h3>
-        <p>LLMs are trained on billions of CLI convention lines from GitHub. <code>--help</code>, exit codes, and pipe operators are native affordances. Agents know them without custom schema interpretation. Every major AI lab shipped a terminal-native agent runtime (Claude Code, Codex CLI, Gemini CLI).</p>
-      </div>
-      <div class="concept-card">
-        <h3>Help-text-as-schema</h3>
-        <p>A CLI's <code>--help</code> output serves the same function as an OpenAPI spec or MCP tool schema: declaring operations, parameters, and usage patterns. The difference: <code>--help</code> is a convention agents already know from training data.</p>
-      </div>
-      <div class="concept-card">
-        <h3>Hybrid surface model</h3>
-        <p>APIs and CLIs are the primary agent-facing surfaces; MCP is a governed transport layer. CLI outperforms MCP on usability dimensions (tokens, composability, reliability). MCP outperforms CLI on governance dimensions (auth, audit, multi-tenancy, structured errors).</p>
-      </div>
-    </div>
-  </section>
-
-  <section>
     <h2>Position relative to existing work</h2>
     <p>Where this framework sits relative to existing work. Not a replacement for any of these, but a distinct contribution.</p>
     <table class="crosswalk-table">
