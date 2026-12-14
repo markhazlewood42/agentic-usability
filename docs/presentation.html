@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Usability Heuristics — Presentation</title>
+
+    <!-- Fonts: Space Grotesk + JetBrains Mono from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* === THEME CUSTOM PROPERTIES === */
+        :root {
+            /* Terminal Green palette */
+            --bg-primary: #0d1117;
+            --bg-gradient: linear-gradient(135deg, #0d1117 0%, #161b22 50%, #0d1117 100%);
+            --card-bg: #161b22;
+            --card-border: rgba(57, 211, 83, 0.15);
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --text-muted: #484f58;
+            --accent: #39d353;
+            --accent-dim: rgba(57, 211, 83, 0.3);
+            --accent-subtle: rgba(57, 211, 83, 0.08);
+
+            /* Typography */
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Space Grotesk', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+
+            /* MUST use clamp() */
+            --title-size: clamp(2.5rem, 6vw, 5rem);
+            --h2-size: clamp(1.5rem, 3.5vw, 2.75rem);
+            --h3-size: clamp(1.1rem, 2.5vw, 1.75rem);
+            --body-size: clamp(0.9rem, 1.5vw, 1.25rem);
+            --small-size: clamp(0.75rem, 1.1vw, 1rem);
+            --label-size: clamp(0.7rem, 0.9vw, 0.85rem);
+
+            /* Spacing */
+            --slide-padding: clamp(1.5rem, 4vw, 4rem);
+            --content-gap: clamp(0.5rem, 2vw, 2rem);
+            --element-gap: clamp(0.25rem, 1vw, 1rem);
+
+            /* Animation */
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --duration-normal: 0.6s;
+        }
+
+        /* === RESET === */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* ===========================================
+           VIEWPORT FITTING: MANDATORY BASE STYLES
+           Include this ENTIRE file in every presentation.
+           These styles ensure slides fit exactly in the viewport.
+           =========================================== */
+
+        /* 1. Lock html/body to viewport */
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        html {
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+
+        /* 2. Each slide = exact viewport height */
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* 3. Content container with flex for centering */
+        .slide-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            max-height: 100%;
+            overflow: hidden;
+            padding: var(--slide-padding);
+        }
+
+        /* 4. ALL typography uses clamp() for responsive scaling */
+        /* (Defined above in :root) */
+
+        /* 5. Cards/containers use viewport-relative max sizes */
+        .card, .container, .content-box {
+            max-width: min(90vw, 800px);
+            max-height: min(80vh, 700px);
+        }
+
+        /* 6. Lists auto-scale with viewport */
+        .feature-list, .bullet-list {
+            gap: clamp(0.4rem, 1vh, 1rem);
+        }
+
+        .feature-list li, .bullet-list li {
+            font-size: var(--body-size);
+            line-height: 1.4;
+        }
+
+        /* 7. Grids adapt to available space */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+            gap: clamp(0.5rem, 1.5vw, 1rem);
+        }
+
+        /* 8. Images constrained to viewport */
+        img, .image-container {
+            max-width: 100%;
+            max-height: min(50vh, 400px);
+            object-fit: contain;
+        }
+
+        /* ===========================================
+           RESPONSIVE BREAKPOINTS
+           =========================================== */
+
+        @media (max-height: 700px) {
+            :root {
+                --slide-padding: clamp(0.75rem, 3vw, 2rem);
+                --content-gap: clamp(0.4rem, 1.5vw, 1rem);
+                --title-size: clamp(1.25rem, 4.5vw, 2.5rem);
+                --h2-size: clamp(1rem, 3vw, 1.75rem);
+            }
+        }
+
+        @media (max-height: 600px) {
+            :root {
+                --slide-padding: clamp(0.5rem, 2.5vw, 1.5rem);
+                --content-gap: clamp(0.3rem, 1vw, 0.75rem);
+                --title-size: clamp(1.1rem, 4vw, 2rem);
+                --body-size: clamp(0.7rem, 1.2vw, 0.95rem);
+            }
+            .nav-dots, .keyboard-hint, .decorative {
+                display: none;
+            }
+        }
+
+        @media (max-height: 500px) {
+            :root {
+                --slide-padding: clamp(0.4rem, 2vw, 1rem);
+                --title-size: clamp(1rem, 3.5vw, 1.5rem);
+                --h2-size: clamp(0.9rem, 2.5vw, 1.25rem);
+                --body-size: clamp(0.65rem, 1vw, 0.85rem);
+            }
+        }
+
+        @media (max-width: 600px) {
+            :root {
+                --title-size: clamp(1.25rem, 7vw, 2.5rem);
+            }
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            .two-col {
+                grid-template-columns: 1fr !important;
+            }
+        }
+
+        /* ===========================================
+           REDUCED MOTION
+           =========================================== */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+            html {
+                scroll-behavior: auto;
+            }
+        }
+
+        /* === BODY STYLES === */
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* === SCAN LINES TEXTURE === */
+        .slide::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(57, 211, 83, 0.015) 2px,
+                rgba(57, 211, 83, 0.015) 4px
+            );
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .slide > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* === SLIDE BACKGROUNDS === */
+        .slide {
+            background: var(--bg-gradient);
+        }
+
+        /* === PROGRESS BAR === */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent-dim);
+            z-index: 1000;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        /* === NAVIGATION DOTS === */
+        nav.nav-dots {
+            position: fixed;
+            right: clamp(12px, 2vw, 24px);
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 0;
+        }
+
+        .nav-dot:hover {
+            background: var(--text-secondary);
+        }
+
+        .nav-dot.active {
+            background: var(--accent);
+            box-shadow: 0 0 6px var(--accent-dim);
+        }
+
+        /* === SECTION NUMBER === */
+        .section-num {
+            font-family: var(--font-mono);
+            font-size: clamp(0.7rem, 1vw, 0.85rem);
+            font-weight: 600;
+            color: var(--accent);
+            letter-spacing: 0.05em;
+            margin-bottom: clamp(0.5rem, 1vh, 1rem);
+            opacity: 0.7;
+        }
+
+        /* === ANIMATIONS === */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                        transform var(--duration-normal) var(--ease-out-expo);
+        }
+
+        .slide.visible .reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal:nth-child(1) { transition-delay: 0.05s; }
+        .reveal:nth-child(2) { transition-delay: 0.15s; }
+        .reveal:nth-child(3) { transition-delay: 0.25s; }
+        .reveal:nth-child(4) { transition-delay: 0.35s; }
+        .reveal:nth-child(5) { transition-delay: 0.45s; }
+        .reveal:nth-child(6) { transition-delay: 0.55s; }
+
+        /* === TYPOGRAPHY === */
+        h1 {
+            font-family: var(--font-display);
+            font-size: var(--title-size);
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        h2 {
+            font-family: var(--font-display);
+            font-size: var(--h2-size);
+            font-weight: 600;
+            line-height: 1.2;
+            color: var(--text-primary);
+            margin-bottom: clamp(0.5rem, 1.5vh, 1.25rem);
+        }
+
+        h3 {
+            font-family: var(--font-display);
+            font-size: var(--h3-size);
+            font-weight: 600;
+            line-height: 1.3;
+            color: var(--text-primary);
+        }
+
+        p, li {
+            font-size: var(--body-size);
+            line-height: 1.55;
+            color: var(--text-secondary);
+        }
+
+        code {
+            font-family: var(--font-mono);
+            font-size: 0.9em;
+            background: var(--accent-subtle);
+            color: var(--accent);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        /* === TITLE SLIDE === */
+        .title-slide .slide-content {
+            justify-content: center;
+            align-items: flex-start;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+            padding-left: clamp(2rem, 8vw, 8rem);
+            padding-right: clamp(2rem, 8vw, 8rem);
+        }
+
+        .title-slide h1 {
+            margin-bottom: clamp(0.5rem, 1.5vh, 1rem);
+        }
+
+        .title-subtitle {
+            font-size: clamp(0.85rem, 1.8vw, 1.25rem);
+            color: var(--text-secondary);
+            max-width: 600px;
+            line-height: 1.5;
+            margin-bottom: clamp(1rem, 3vh, 2.5rem);
+        }
+
+        .title-meta {
+            font-family: var(--font-mono);
+            font-size: var(--small-size);
+            color: var(--text-muted);
+            line-height: 1.8;
+        }
+
+        .title-meta .accent-text {
+            color: var(--accent);
+        }
+
+        /* === CARD === */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: clamp(1rem, 2.5vw, 2rem);
+        }
+
+        /* === CONTENT SLIDES === */
+        .content-slide .slide-content {
+            padding-left: clamp(2rem, 8vw, 8rem);
+            padding-right: clamp(2rem, 8vw, 8rem);
+            gap: clamp(0.5rem, 1.5vh, 1rem);
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .content-slide .card {
+            width: 100%;
+            max-width: 800px;
+        }
+
+        /* === BULLET LIST === */
+        .bullet-list {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.5rem, 1.2vh, 0.9rem);
+        }
+
+        .bullet-list li {
+            padding-left: clamp(1rem, 1.5vw, 1.25rem);
+            position: relative;
+        }
+
+        .bullet-list li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.6em;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+
+        .bullet-list li strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* === HEURISTIC CARDS (side-by-side layout) === */
+        .h-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: clamp(0.75rem, 2vw, 1.5rem);
+            margin-bottom: clamp(0.4rem, 0.8vh, 0.6rem);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: auto 1fr;
+            gap: 0 clamp(0.75rem, 1.5vw, 1.25rem);
+        }
+
+        .h-card-header {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: baseline;
+            gap: clamp(0.4rem, 0.8vw, 0.6rem);
+            margin-bottom: clamp(0.25rem, 0.5vh, 0.4rem);
+        }
+
+        .h-left {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.15rem, 0.3vh, 0.25rem);
+        }
+
+        .h-right {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.3rem, 0.6vh, 0.5rem);
+            border-left: 1px solid var(--card-border);
+            padding-left: clamp(0.75rem, 1.5vw, 1.25rem);
+        }
+
+        .h-num {
+            font-family: var(--font-mono);
+            font-size: var(--body-size);
+            font-weight: 700;
+            color: var(--accent);
+            flex-shrink: 0;
+        }
+
+        .h-name {
+            font-family: var(--font-display);
+            font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .h-rule {
+            font-size: clamp(0.8rem, 1.1vw, 1rem);
+            color: var(--text-secondary);
+            font-style: italic;
+            line-height: 1.45;
+        }
+
+        .h-example {
+            font-size: clamp(0.75rem, 1vw, 0.9rem);
+            line-height: 1.45;
+            color: var(--text-muted);
+        }
+
+        .h-example .do-label {
+            color: var(--accent);
+            font-weight: 600;
+            font-family: var(--font-mono);
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .h-example .dont-label {
+            color: #f47067;
+            font-weight: 600;
+            font-family: var(--font-mono);
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        @media (max-width: 700px) {
+            .h-card {
+                grid-template-columns: 1fr;
+            }
+            .h-right {
+                border-left: none;
+                border-top: 1px solid var(--card-border);
+                padding-left: 0;
+                padding-top: clamp(0.4rem, 0.8vh, 0.5rem);
+            }
+        }
+
+        /* === TWO-COLUMN LAYOUT === */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: clamp(0.5rem, 1.5vw, 1rem);
+        }
+
+        /* === CLUSTER LAYOUT === */
+        .cluster-box {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: clamp(0.75rem, 2vw, 1.5rem);
+        }
+
+        .cluster-title {
+            font-family: var(--font-mono);
+            font-size: clamp(0.7rem, 1vw, 0.85rem);
+            font-weight: 600;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: clamp(0.25rem, 0.5vh, 0.4rem);
+        }
+
+        .cluster-desc {
+            font-size: clamp(0.85rem, 1.1vw, 1rem);
+            color: var(--text-muted);
+            margin-bottom: clamp(0.4rem, 0.8vh, 0.6rem);
+        }
+
+        .cluster-list {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.15rem, 0.4vh, 0.3rem);
+        }
+
+        .cluster-list li {
+            font-size: clamp(0.9rem, 1.2vw, 1.05rem);
+            color: var(--text-secondary);
+        }
+
+        .cluster-list .hn {
+            font-family: var(--font-mono);
+            font-weight: 600;
+            color: var(--accent);
+            margin-right: 4px;
+        }
+
+        /* === CONCEPT CARDS === */
+        .concept-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: clamp(0.4rem, 1vw, 0.8rem);
+        }
+
+        .concept-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: clamp(0.8rem, 1.5vw, 1.25rem);
+        }
+
+        .concept-card h3 {
+            font-size: clamp(0.95rem, 1.3vw, 1.1rem);
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: clamp(0.2rem, 0.4vh, 0.35rem);
+        }
+
+        .concept-card p {
+            font-size: clamp(0.85rem, 1.1vw, 1rem);
+            color: var(--text-secondary);
+            line-height: 1.45;
+        }
+
+        /* === CROSSWALK TABLE === */
+        .crosswalk-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: clamp(0.85rem, 1.1vw, 1rem);
+        }
+
+        .crosswalk-table th {
+            text-align: left;
+            padding: clamp(0.3rem, 0.6vh, 0.5rem) clamp(0.4rem, 0.8vw, 0.8rem);
+            border-bottom: 1px solid var(--accent-dim);
+            font-family: var(--font-mono);
+            font-size: var(--small-size);
+            color: var(--accent);
+            font-weight: 600;
+            letter-spacing: 0.03em;
+        }
+
+        .crosswalk-table td {
+            padding: clamp(0.25rem, 0.5vh, 0.4rem) clamp(0.4rem, 0.8vw, 0.8rem);
+            border-bottom: 1px solid rgba(57, 211, 83, 0.06);
+            vertical-align: top;
+        }
+
+        .crosswalk-table td:first-child {
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+        }
+
+        .crosswalk-table td:last-child {
+            color: var(--text-secondary);
+        }
+
+        /* === DECISION CARDS === */
+        .decision-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: clamp(0.4rem, 1vw, 0.8rem);
+        }
+
+        .decision-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: clamp(0.8rem, 1.5vw, 1.25rem);
+        }
+
+        .decision-card h3 {
+            font-size: clamp(0.95rem, 1.2vw, 1.1rem);
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: clamp(0.2rem, 0.4vh, 0.35rem);
+        }
+
+        .decision-card .leaning {
+            font-size: clamp(0.85rem, 1.1vw, 1rem);
+            color: var(--accent);
+            font-family: var(--font-mono);
+        }
+
+        /* === ROADMAP === */
+        .roadmap-item {
+            display: flex;
+            gap: clamp(0.75rem, 2vw, 1.5rem);
+            padding: clamp(0.5rem, 1vh, 0.8rem) 0;
+            border-bottom: 1px solid rgba(57, 211, 83, 0.06);
+        }
+
+        .roadmap-item:last-child {
+            border-bottom: none;
+        }
+
+        .roadmap-phase {
+            flex-shrink: 0;
+            width: clamp(3rem, 5vw, 5rem);
+            font-family: var(--font-mono);
+            font-size: var(--small-size);
+            font-weight: 600;
+            color: var(--accent);
+            padding-top: 2px;
+        }
+
+        .roadmap-content h3 {
+            font-size: clamp(0.8rem, 1.2vw, 1rem);
+            margin-bottom: 2px;
+        }
+
+        .roadmap-content p {
+            font-size: clamp(0.85rem, 1.1vw, 1rem);
+            color: var(--text-secondary);
+        }
+
+        .status-badge {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: clamp(0.65rem, 0.85vw, 0.8rem);
+            font-weight: 600;
+            padding: 1px 6px;
+            border-radius: 4px;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        .status-active {
+            background: rgba(57, 211, 83, 0.15);
+            color: var(--accent);
+        }
+
+        .status-next {
+            background: rgba(139, 148, 158, 0.15);
+            color: var(--text-secondary);
+        }
+
+        /* === REFERENCES === */
+        .ref-list {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.2rem, 0.5vh, 0.35rem);
+        }
+
+        .ref-list li {
+            font-size: clamp(0.8rem, 1vw, 0.95rem);
+            line-height: 1.45;
+            color: var(--text-secondary);
+            padding: clamp(0.15rem, 0.3vh, 0.25rem) 0;
+            border-bottom: 1px solid rgba(57, 211, 83, 0.04);
+        }
+
+        .ref-list li:last-child {
+            border-bottom: none;
+        }
+
+        .ref-list .ref-title {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .ref-list a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .ref-list a:hover {
+            text-decoration: underline;
+        }
+
+        /* === CANDIDATE HEURISTIC === */
+        .candidate-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(244, 158, 11, 0.2);
+            border-left: 3px solid rgba(244, 158, 11, 0.5);
+            border-radius: 10px;
+            padding: clamp(0.6rem, 1.5vw, 1.1rem);
+            margin-bottom: clamp(0.3rem, 0.6vh, 0.5rem);
+        }
+
+        .candidate-card .h-num {
+            color: #f49e0b;
+        }
+
+        .tag-candidate {
+            font-family: var(--font-mono);
+            font-size: clamp(0.65rem, 0.85vw, 0.8rem);
+            font-weight: 600;
+            color: #f49e0b;
+            background: rgba(244, 158, 11, 0.1);
+            padding: 1px 6px;
+            border-radius: 4px;
+            margin-left: 6px;
+        }
+
+        /* === SLIDE-SPECIFIC TWEAKS === */
+        .title-glow {
+            text-shadow: 0 0 40px rgba(57, 211, 83, 0.15);
+        }
+
+        .accent-line {
+            width: clamp(40px, 5vw, 60px);
+            height: 3px;
+            background: var(--accent);
+            border-radius: 2px;
+            margin-bottom: clamp(0.75rem, 1.5vh, 1.25rem);
+        }
+
+        .slide-footer {
+            font-family: var(--font-mono);
+            font-size: clamp(0.7rem, 0.9vw, 0.85rem);
+            color: var(--text-muted);
+            padding: clamp(0.5rem, 1vh, 1rem) clamp(2rem, 8vw, 8rem);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Progress bar -->
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- Navigation dots -->
+    <nav class="nav-dots" id="navDots" aria-label="Slide navigation"></nav>
+
+
+    <!-- === SLIDE 1: TITLE === -->
+    <section id="s1" class="slide title-slide" aria-label="Title slide">
+        <div class="slide-content">
+            <div class="accent-line reveal"></div>
+            <h1 class="reveal title-glow">Agent usability heuristics</h1>
+            <p class="title-subtitle reveal">What makes an API or CLI easier or harder for an agent to reason about and use effectively?</p>
+            <div class="title-meta reveal">
+                <span class="accent-text">For feedback</span> &middot; v0 &middot; May 2026<br>
+                Mark Hazlewood &middot; Staff Product Designer &middot; Developer Product Group
+            </div>
+        </div>
+    </section>
+
+
+    <!-- === SLIDE 2: WHY NOW === -->
+    <section class="slide content-slide" aria-label="Why now">
+        <div class="slide-content">
+            <div class="section-num reveal">01</div>
+            <h2 class="reveal">Why now</h2>
+            <div class="card reveal">
+                <ul class="bullet-list">
+                    <li>APIs and CLIs have always had human and programmatic consumers. Agents are a new kind of programmatic consumer with distinct requirements: <strong>stateless per-session, non-deterministic reasoning, token-bounded context, no fallback to docs or teammates</strong>.</li>
+                    <li>Platforms are committing to full API parity. Every product capability needs an API surface. The design quality of those surfaces now directly affects agent reliability.</li>
+                    <li>Nielsen wrote usability heuristics for humans in 1994. No equivalent exists for agents. This is a first draft.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- === SLIDE 3: THE SURFACE HIERARCHY === -->
+    <section id="s3" class="slide content-slide" aria-label="The surface hierarchy">
+        <div class="slide-content">
+            <div class="section-num reveal">02</div>
+            <h2 class="reveal">The surface hierarchy</h2>
+            <div class="card reveal">
+                <ul class="bullet-list">
+                    <li><strong>APIs and CLIs are the primary agent-facing surfaces.</strong> MCP is a governed transport layer for multi-tenant production scenarios (OAuth, audit, compliance).</li>
+                    <li>CLI is <strong>4-35x more token-efficient</strong> than MCP for equivalent operations (Reinhard, ScaleKit, Firecrawl, 2026).</li>
+                    <li>~100% CLI reliability vs ~72% for MCP. LLMs know <code>--help</code>, exit codes, and pipes from training data. Native affordance vs learned protocol.</li>
+                    <li>MCP's one usability edge: <strong>structured JSON-RPC error format</strong>. Better than CLI's ad-hoc exit codes.</li>
+                    <li>Every major AI lab shipped terminal-native runtimes (Claude Code, Codex CLI, Gemini CLI), not MCP-native ones.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- === SLIDE 4: TWO FAILURE MODES === -->
+    <section id="s4" class="slide content-slide" aria-label="Two failure modes">
+        <div class="slide-content">
+            <div class="section-num reveal">03</div>
+            <h2 class="reveal">Two failure modes</h2>
+            <p class="reveal" style="font-size: var(--body-size); color: var(--text-secondary); margin-bottom: clamp(0.5rem, 1vh, 1rem);">The research question splits into two halves. Agent failure modes cluster differently across each.</p>
+            <div class="two-col reveal">
+                <div class="cluster-box">
+                    <div class="cluster-title">Reason-about</div>
+                    <p class="cluster-desc">Predict the surface before calling it. Failures: picking the wrong tool, hallucinating the shape.</p>
+                    <ul class="cluster-list">
+                        <li><span class="hn">H1</span> Discoverability</li>
+                        <li><span class="hn">H2</span> Predictable shapes</li>
+                        <li><span class="hn">H3</span> Self-describing surface</li>
+                        <li><span class="hn">H4</span> Naming as IA</li>
+                    </ul>
+                </div>
+                <div class="cluster-box">
+                    <div class="cluster-title">Use-effectively</div>
+                    <p class="cluster-desc">Act on the surface and recover well. Failures: runtime errors, retry storms, scope mismatches, trust gaps.</p>
+                    <ul class="cluster-list">
+                        <li><span class="hn">H5</span> Machine-actionable errors</li>
+                        <li><span class="hn">H6</span> Composability</li>
+                        <li><span class="hn">H7</span> Idempotency</li>
+                        <li><span class="hn">H8</span> Token economy</li>
+                        <li><span class="hn">H9</span> Scoped intent</li>
+                        <li><span class="hn">H10</span> Observability</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- === SLIDE 5: REASON-ABOUT H1 + H2 === -->
+    <section id="s5" class="slide content-slide" aria-label="Heuristics H1 and H2">
+        <div class="slide-content">
+            <div class="section-num reveal">04</div>
+            <h2 class="reveal">Reason-about: H1 + H2</h2>
+            <div class="h-card reveal">
+                <div class="h-card-header">
+                    <span class="h-num">H1</span>
+                    <span class="h-name">Discoverability without trial and error</span>
+                </div>
+                <div class="h-left">
+                    <p class="h-rule">The agent finds the right capability from a description of intent, not by trying things until something works.</p>
+                </div>
+                <div class="h-right">
+                    <p class="h-example"><span class="do-label">Do</span> Agent finds the right tool from intent on first try. Clear, non-overlapping names.</p>
+                    <p class="h-example"><span class="dont-label">Don't</span> Two endpoints with overlapping names. Agent guesses wrong, retries. Expensive in tokens, dangerous in side effects.</p>
+                </div>
+            </div>
+            <div class="h-card reveal">
+                <div class="h-card-header">
+                    <span class="h-num">H2</span>
+                    <span class="h-name">Predictable shapes</span>
+                </div>
+                <div class="h-left">
+                    <p class="h-rule">Inputs and outputs are typed, deterministic, and consistent. The same concept has the same shape everywhere.</p>
+                </div>
+                <div class="h-right">
+                    <p class="h-example"><span class="do-label">Do</span> Same <code>contact</code> shape in list and get-by-id responses. Consistent pagination, date formats, ID fields.</p>
+                    <p class="h-example"><span class="dont-label">Don't</span> Pagination differs between resources. Date formats vary. <code>id</code> vs <code>objectId</code> vs <code>vid</code>.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- === SLIDE 6: REASON-ABOUT H3 + H4 === -->
+    <section class="slide content-slide" aria-label="Heuristics H3 and H4">
+        <div class="slide-content">
+            <div class="section-num reveal">04</div>
+            <h2 class="reveal">Reason-about: H3 + H4</h2>
+            <div class="h-card reveal">
+                <div class="h-card-header">
+                    <span class="h-num">H3</span>
+                    <span class="h-name">Self-describing surface</span>
+                </div>
+                <div class="h-left">
+                    <p class="h-rule">Every endpoint or tool returns enough metadata to be understood without out-of-band documentation.</p>
+                </div>
+                <div class="h-right">
+                    <p class="h-example"><span class="do-label">Do</span> Schema + examples + annotations inline. Agent understands cold.</p>
+                    <p class="h-example"><span class="dont-label">Don't</span> MCP tool description is a one-liner. Agent needs docs it can't access to use the tool.</p>
+                </div>
+            </div>
+            <div class="h-card reveal">
+                <div class="h-card-header">
+                    <span class="h-num">H4</span>
+                    <span class="h-name">Naming as IA</span>
+                </div>
+                <div class="h-left">
+                    <p class="h-rule">Names carry meaning. Similar things are named similarly. The lexicon agents see matches the lexicon humans see in docs.</p>
+                </div>
+                <div class="h-right">
+                    <p class="h-example"><span class="do-label">Do</span> Names match intent. Similar things named similarly (git's subcommand model). ToolTweak (2025): tool names influence agent selection more than descriptions.</p>
+                    <p class="h-example"><span class="dont-label">Don't</span> Same concept has three names. Internal jargon leaks into public names.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- === SLIDE 7: USE-EFFECTIVELY H5 + H6 === -->
+    <section class="slide content-slide" aria-label="Heuristics H5 and H6">
+        <div class="slide-content">
+            <div class="section-num reveal">05</div>
+            <h2 class="reveal">Use-effectively: H5 + H6</h2>
+            <div class="h-card reveal">
+                <div class="h-card-header">
+                    <span class="h-num">H5</span>
+                    <span class="h-name">Machine-actionable errors</span>
+                </div>
+                <div class="h-left">
+                    <p class="h-rule">Errors are typed, coded, and include structured recovery info. An error is a second-chance prompt: the input to the agent's next decision.</p>
+                </div>
+                <div class="h-right">
+                    <p class="h-example"><span class="do-label">Do</span> "Which field, what's valid, where are docs." Structured errors enable ~100% recovery.</p>
+                    <p class="h-example"><span class="dont-label">Don't</span> 500 with string body "Sorry, that didn't work." Agent retries blindly or hallucinates a fix.</p>
+                </div>
+            </div>
+            <div class="h-card reveal">
+                <div class="h-card-header">
+                    <span class="h-num">H6</span>
+                    <span class="h-name">Composability</span>
+                </div>
+                <div class="h-left">
+                    <p class="h-rule">Outputs of one operation match inputs of related operations without translation.</p>
+                </div>
+                <div class="h-right">
+                    <p class="h-example"><span class="do-label">Do</span> Output of list flows directly into input of get (same ID shape).</p>
+                    <p class="h-example"><span class="dont-label">Don't</span> List returns IDs one way, get wants them another way. Agent reshapes data between calls.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- === SLIDE 8: USE-EFFECTIVELY H7 + H8 === -->
+    <section class="slide content-slide" aria-label="Heuristics H7 and H8">
+        <div class="slide-content">
+            <div class="section-num reveal">05</div>
+            <h2 class="reveal">Use-effectively: H7 + H8</h2>
+            <div class="h-card reveal">
+                <div class="h-card-header">
+                    <span class="h-num">H7</span>
+                    <span class="h-name">Idempotency and safe retry</span>
+                </div>
+                <div class="h-left">
+                    <p class="h-rule">Operations declare their idempotency. Agents can retry on failure without guessing at side effects.</p>
+                </div>
+                <div class="h-right">
+                    <p class="h-example"><span class="do-label">Do</span> Declare which operations are safe to retry. Support idempotency keys.</p>
+                    <p class="h-example"><span class="dont-label">Don't</span> POST that's actually upsert, not documented. Stochastic retry + non-idempotent operations compounds uncertainty.</p>
+                </div>
+            </div>
+            <div class="h-card reveal">
+                <div class="h-card-header">
+                    <span class="h-num">H8</span>
+                    <span class="h-name">Token economy</span>
+                </div>
+                <div class="h-left">
+                    <p class="h-rule">Responses are lean by default, expandable on request. No mandatory bloat.</p>
+                </div>
+                <div class="h-right">
+                    <p class="h-example"><span class="do-label">Do</span> Lean responses by default. Field selection, sparse pagination.</p>
+                    <p class="h-example"><span class="dont-label">Don't</span> 50-field object when the agent needed two. Taxation by API design. CLI is 4-35x more efficient than MCP.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- === SLIDE 9: USE-EFFECTIVELY H9 + H10 === -->
+    <section class="slide content-slide" aria-label="Heuristics H9 and H10">
+        <div class="slide-content">
+            <div class="section-num reveal">05</div>
+            <h2 class="reveal">Use-effectively: H9 + H10</h2>
+            <div class="h-card reveal">
+                <div class="h-card-header">
+                    <span class="h-num">H9</span>
+                    <span class="h-name">Scoped intent</span>
+                </div>
+                <div class="h-left">
+                    <p class="h-rule">Authorization is granular and intelligible up front. The agent knows what it's allowed to do before it tries.</p>
+                </div>
+                <div class="h-right">
+                    <p class="h-example"><span class="do-label">Do</span> Agent queries its own scopes upfront in machine-readable form.</p>
+                    <p class="h-example"><span class="dont-label">Don't</span> Generic 403 mid-flow with no hint which scope is missing. A 403 mid-flow is a usability failure.</p>
+                </div>
+            </div>
+            <div class="h-card reveal">
+                <div class="h-card-header">
+                    <span class="h-num">H10</span>
+                    <span class="h-name">Observability and audit</span>
+                </div>
+                <div class="h-left">
+                    <p class="h-rule">Every agent action is traceable, attributable, and visible to the customer in real time.</p>
+                </div>
+                <div class="h-right">
+                    <p class="h-example"><span class="do-label">Do</span> Per-agent attribution in audit logs. Customer-facing activity feed.</p>
+                    <p class="h-example"><span class="dont-label">Don't</span> Agent actions indistinguishable from user actions. One mistake propagates fast with no trail.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- === SLIDE 10: CORE CONCEPTS === -->
+    <section id="s10" class="slide content-slide" aria-label="Core concepts">
+        <div class="slide-content">
+            <div class="section-num reveal">06</div>
+            <h2 class="reveal">Core concepts</h2>
+            <div class="concept-grid reveal">
+                <div class="concept-card">
+                    <h3>Schema-as-prompt</h3>
+                    <p>Every field name and type in a tool schema is consumed as natural language. The contract is a prompt fragment. There is no separation between "API contract" and "instructions to the model."</p>
+                </div>
+                <div class="concept-card">
+                    <h3>Error as second-chance prompt</h3>
+                    <p>Errors are input to the agent's next decision. Structured errors enable ~100% recovery. A 500 with a string body forces blind retry or hallucination.</p>
+                </div>
+                <div class="concept-card">
+                    <h3>pass^k reliability</h3>
+                    <p>From &tau;-bench: probability the agent succeeds consistently across k attempts. Frontier agents: pass^1 ~50%, pass^8 &lt;25%. The gap is the reliability tax, much of it from interface ambiguity.</p>
+                </div>
+                <div class="concept-card">
+                    <h3>CLI-as-native-affordance</h3>
+                    <p>LLMs know <code>--help</code>, exit codes, and pipes from training data. Native affordance vs learned protocol. Every major AI lab shipped a terminal-native runtime.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- === SLIDE 11: WHERE THIS SITS === -->
+    <section id="s11" class="slide content-slide" aria-label="Position relative to existing work">
+        <div class="slide-content">
+            <div class="section-num reveal">07</div>
+            <h2 class="reveal">Where this sits</h2>
+            <div class="card reveal" style="overflow: hidden;">
+                <table class="crosswalk-table">
+                    <thead>
+                        <tr>
+                            <th>Framework</th>
+                            <th>Relationship</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Nielsen's 10 (1994)</td>
+                            <td>Mirror the format. Extend from human GUI to agent-facing surfaces.</td>
+                        </tr>
+                        <tr>
+                            <td>Clarke API-CD (2004)</td>
+                            <td>Direct academic ancestor. Persona-driven API usability for humans. This does it for agents.</td>
+                        </tr>
+                        <tr>
+                            <td>Anthropic Writing Tools</td>
+                            <td>Most direct contemporary. This extends with persona conditioning, cross-surface scope (API+CLI+MCP), and governance.</td>
+                        </tr>
+                        <tr>
+                            <td>SWE-agent / ACI</td>
+                            <td>Adopt the "Agent-Computer Interface" term. Provide the heuristics for designing a good one.</td>
+                        </tr>
+                        <tr>
+                            <td>12-Factor Agents</td>
+                            <td>Application-level analogue. This framework is one layer below: the surface, not the agent app.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- === SLIDE 12: OPEN DECISIONS === -->
+    <section id="s12" class="slide content-slide" aria-label="Open decisions">
+        <div class="slide-content">
+            <div class="section-num reveal">08</div>
+            <h2 class="reveal">Open decisions (where I want your input)</h2>
+            <div class="decision-grid reveal">
+                <div class="decision-card">
+                    <h3>Q1. Artifact shape</h3>
+                    <p class="leaning">Leaning: heuristics + dimensions</p>
+                    <p style="font-size: clamp(0.85rem, 1.05vw, 0.95rem); color: var(--text-muted); margin-top: 4px;">Nielsen + Cognitive Dimensions hybrid. Adds academic depth without full HAX ceremony.</p>
+                </div>
+                <div class="decision-card">
+                    <h3>Q2. One rubric or two?</h3>
+                    <p class="leaning">Leaning: two composable</p>
+                    <p style="font-size: clamp(0.85rem, 1.05vw, 0.95rem); color: var(--text-muted); margin-top: 4px;">Human DX + agent DX score on separate axes. Overlap where they overlap.</p>
+                </div>
+                <div class="decision-card">
+                    <h3>Q3. Audience</h3>
+                    <p class="leaning">Leaning: internal first, then external</p>
+                    <p style="font-size: clamp(0.85rem, 1.05vw, 0.95rem); color: var(--text-muted); margin-top: 4px;">Build credibility through real internal use, then publish once pressure-tested.</p>
+                </div>
+                <div class="decision-card">
+                    <h3>Q6. Surface hierarchy</h3>
+                    <p class="leaning" style="color: var(--text-primary);">Decided: APIs + CLIs primary</p>
+                    <p style="font-size: clamp(0.85rem, 1.05vw, 0.95rem); color: var(--text-muted); margin-top: 4px;">MCP is a governed transport layer. Token efficiency, reliability, and training-data alignment all point one direction.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- === SLIDE 13: ROADMAP === -->
+    <section id="s13" class="slide content-slide" aria-label="Roadmap">
+        <div class="slide-content">
+            <div class="section-num reveal">09</div>
+            <h2 class="reveal">Roadmap</h2>
+            <div class="card reveal">
+                <div class="roadmap-item">
+                    <div class="roadmap-phase">Phase 1</div>
+                    <div class="roadmap-content">
+                        <h3>Heuristics stabilize <span class="status-badge status-active">In progress</span></h3>
+                        <p>v0 to v1 iteration. Add candidate heuristics. Pressure-test against real surfaces. Annotated bibliography, crosswalk, and concepts glossary done.</p>
+                    </div>
+                </div>
+                <div class="roadmap-item">
+                    <div class="roadmap-phase">Phase 2</div>
+                    <div class="roadmap-content">
+                        <h3>Scorecard / rubric <span class="status-badge status-next">Next</span></h3>
+                        <p>Must / Should / Nice rubric per heuristic. Evaluate a real API, CLI surface, and MCP tool.</p>
+                    </div>
+                </div>
+                <div class="roadmap-item">
+                    <div class="roadmap-phase">Phase 3</div>
+                    <div class="roadmap-content">
+                        <h3>Worked examples <span class="status-badge status-next">Planned</span></h3>
+                        <p>Apply the rubric to a well-known API surface. Document findings as a case study.</p>
+                    </div>
+                </div>
+                <div class="roadmap-item">
+                    <div class="roadmap-phase">Phase 4</div>
+                    <div class="roadmap-content">
+                        <h3>Share <span class="status-badge status-next">Planned</span></h3>
+                        <p>Internal readout to leadership and API Council. Possibly external: short paper or post if the framework lands well.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- === SLIDE 14: REFERENCES (1 of 2) === -->
+    <section id="s14" class="slide content-slide" aria-label="References part 1">
+        <div class="slide-content">
+            <div class="section-num reveal">10</div>
+            <h2 class="reveal">References (1/2)</h2>
+            <div class="card reveal" style="overflow: hidden;">
+                <ol class="ref-list" style="counter-reset: ref;">
+                    <li><span class="ref-title">Yang et al. (2024). SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering.</span> NeurIPS 2024. Coins "ACI," shows interface design alone lifts task success. <a href="https://arxiv.org/abs/2405.15793">arXiv</a></li>
+                    <li><span class="ref-title">Anthropic. Writing Effective Tools for AI Agents.</span> Eight principles for tool design. Most direct competing artifact. <a href="https://www.anthropic.com/engineering/writing-tools-for-agents">Link</a></li>
+                    <li><span class="ref-title">Yao et al. (2024). &tau;-bench: Benchmarking Tool-Agent-User Interaction.</span> Introduces pass^k. Frontier agents succeed &lt;50% consistently. <a href="https://arxiv.org/abs/2406.12045">arXiv</a></li>
+                    <li><span class="ref-title">Nielsen, J. (1994). Enhancing the Explanatory Power of Usability Heuristics.</span> The derivation method (factor analysis of 249 problems) is the credibility template. <a href="https://www.nngroup.com/articles/ten-usability-heuristics/">NN/g</a></li>
+                    <li><span class="ref-title">Clarke, S. (2004). Describing and Measuring API Usability with Cognitive Dimensions.</span> Persona-driven API usability at Microsoft Research. <a href="https://www.cl.cam.ac.uk/~afb21/CognitiveDimensions/workshop2005/Clarke_position_paper.pdf">PDF</a></li>
+                    <li><span class="ref-title">Bloch, J. (2006). How to Design a Good API and Why It Matters.</span> "Every API is a little language." Agents read that language as a prompt. <a href="https://research.google/pubs/how-to-design-a-good-api-and-why-it-matters/">Link</a></li>
+                    <li><span class="ref-title">Anthropic. Code Execution with MCP.</span> Agent usability as a system architecture choice. <a href="https://www.anthropic.com/engineering/code-execution-with-mcp">Link</a></li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- === SLIDE 15: REFERENCES (2 of 2) === -->
+    <section class="slide content-slide" aria-label="References part 2">
+        <div class="slide-content">
+            <div class="section-num reveal">10</div>
+            <h2 class="reveal">References (2/2)</h2>
+            <div class="card reveal" style="overflow: hidden;">
+                <ol class="ref-list" start="8">
+                    <li><span class="ref-title">Horthy, D. 12-Factor Agents.</span> Application-level reliability principles. This framework is one layer below. <a href="https://github.com/humanlayer/12-factor-agents">GitHub</a></li>
+                    <li><span class="ref-title">Luo et al. (2025). MCP-Universe: Benchmarking LLMs with Real-World MCP Servers.</span> Frontier models score 33-44% on MCP tasks. <a href="https://arxiv.org/abs/2508.14704">arXiv</a></li>
+                    <li><span class="ref-title">Willison, S. The Lethal Trifecta for AI Agents.</span> Private data + untrusted content + external comms = structural exfiltration risk. <a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/">Link</a></li>
+                    <li><span class="ref-title">Haldar, V. (2025). Unix Was a Love Letter to Agents.</span> Unix philosophy maps cleanly to agent decomposition. Foundation for CLI-as-agent-surface. <a href="https://vivekhaldar.com/articles/unix-love-letter-to-agents/">Link</a></li>
+                    <li><span class="ref-title">Reinhard, J. (2026). CLI Tools vs MCP: Better AI Agents With Less Context.</span> CLI is 35x more token-efficient than MCP. <a href="https://jannikreinhard.com/2026/02/22/why-cli-tools-are-beating-mcp-for-ai-agents/">Link</a></li>
+                    <li><span class="ref-title">ScaleKit (2026). MCP vs CLI for AI Agents.</span> CLI for usability, MCP for governance. Informs the hybrid surface model. <a href="https://www.scalekit.com/blog/mcp-vs-cli-use">Link</a></li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- === SLIDE 16: APPENDIX - CANDIDATES H11 + H12 === -->
+    <section class="slide content-slide" aria-label="Candidate heuristics H11 and H12">
+        <div class="slide-content">
+            <div class="section-num reveal">A1</div>
+            <h2 class="reveal">Candidate heuristics (not yet adopted)</h2>
+            <div class="candidate-card reveal">
+                <div class="h-card-header">
+                    <span class="h-num">H11</span>
+                    <span class="h-name">Versioning legibility</span>
+                    <span class="tag-candidate">Candidate</span>
+                </div>
+                <p class="h-rule">Surface versions and breaking changes are declared in machine-readable form. Agents detect drift before it produces wrong behavior.</p>
+                <p class="h-example">Humans pin versions and follow upgrade guides. Agents discover drift through failure. The surface must declare its version so the agent can detect when expectations no longer match.</p>
+            </div>
+            <div class="candidate-card reveal">
+                <div class="h-card-header">
+                    <span class="h-num">H12</span>
+                    <span class="h-name">Documentation as agent-readable surface</span>
+                    <span class="tag-candidate">Candidate</span>
+                </div>
+                <p class="h-rule">Documentation is structured, addressable, and consumable by agents at runtime.</p>
+                <p class="h-example">H3 covers what the surface itself returns. H12 covers the broader docs corpus (examples, recipes, conceptual docs) as a separate addressable surface. The existence of <code>llms.txt</code> and MCP prompts means docs-for-agents is a distinct design surface.</p>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- === SLIDE 17: APPENDIX - CANDIDATES H13 + H14 === -->
+    <section class="slide content-slide" aria-label="Candidate heuristics H13 and H14">
+        <div class="slide-content">
+            <div class="section-num reveal">A2</div>
+            <h2 class="reveal">Candidate heuristics (continued)</h2>
+            <div class="candidate-card reveal">
+                <div class="h-card-header">
+                    <span class="h-num">H13</span>
+                    <span class="h-name">Trust boundaries are legible</span>
+                    <span class="tag-candidate">Candidate</span>
+                </div>
+                <p class="h-rule">Trust boundaries between user data, untrusted content, and external comms are visible to both agent and human in the loop.</p>
+                <p class="h-example">H9 covers scoped authority. H10 covers post-hoc audit. H13 covers boundary legibility: does the agent know when it's about to mix tainted content with sensitive data? H9 + H13 overlap is a known tension. Whether they merge or stay separate is a v1 decision.</p>
+            </div>
+            <div class="candidate-card reveal">
+                <div class="h-card-header">
+                    <span class="h-num">H14</span>
+                    <span class="h-name">Stateful interactions are explicit</span>
+                    <span class="tag-candidate">Candidate</span>
+                </div>
+                <p class="h-rule">Any state held by the surface is declared, queryable, and resettable.</p>
+                <p class="h-example">The current heuristics assume request/response. Surfaces with sessions, long-running tool calls, or async work have different rules for idempotency, errors mid-stream, and token cost over a session. Likely a v1 addition.</p>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- === SLIDE 18: CLOSING === -->
+    <section id="s18" class="slide title-slide" aria-label="Closing slide">
+        <div class="slide-content">
+            <div class="accent-line reveal"></div>
+            <h1 class="reveal title-glow" style="font-size: var(--h2-size);">Feedback welcome</h1>
+            <p class="title-subtitle reveal" style="max-width: 500px;">This is a working draft. The heuristics, the clustering, the open decisions, and the shape of the final artifact are all on the table.</p>
+            <div class="title-meta reveal">
+                Mark Hazlewood &middot; <span class="accent-text">mhazlewood@hubspot.com</span><br>
+                <a href="https://github.com/markhazlewood42/agentic-usability" style="color: var(--accent); text-decoration: none;">github.com/markhazlewood42/agentic-usability</a>
+            </div>
+        </div>
+    </section>
+
+
+    <script>
+        /* === SLIDE PRESENTATION CONTROLLER === */
+        class SlidePresentation {
+            constructor() {
+                this.slides = document.querySelectorAll('.slide');
+                this.currentSlide = 0;
+                this.isScrolling = false;
+                this.setupIntersectionObserver();
+                this.setupKeyboardNav();
+                this.setupTouchNav();
+                this.setupProgressBar();
+                this.setupNavDots();
+            }
+
+            /* === INTERSECTION OBSERVER === */
+            setupIntersectionObserver() {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            const index = Array.from(this.slides).indexOf(entry.target);
+                            if (index !== -1) {
+                                this.currentSlide = index;
+                                this.updateProgressBar();
+                                this.updateNavDots();
+                            }
+                        }
+                    });
+                }, {
+                    threshold: 0.3
+                });
+
+                this.slides.forEach(slide => observer.observe(slide));
+
+                // Immediately reveal the first slide
+                if (this.slides.length > 0) {
+                    this.slides[0].classList.add('visible');
+                }
+            }
+
+            /* === KEYBOARD NAVIGATION === */
+            setupKeyboardNav() {
+                document.addEventListener('keydown', (e) => {
+                    if (this.isScrolling) return;
+
+                    switch(e.key) {
+                        case 'ArrowDown':
+                        case 'ArrowRight':
+                        case ' ':
+                        case 'PageDown':
+                            e.preventDefault();
+                            this.goToSlide(this.currentSlide + 1);
+                            break;
+                        case 'ArrowUp':
+                        case 'ArrowLeft':
+                        case 'PageUp':
+                            e.preventDefault();
+                            this.goToSlide(this.currentSlide - 1);
+                            break;
+                        case 'Home':
+                            e.preventDefault();
+                            this.goToSlide(0);
+                            break;
+                        case 'End':
+                            e.preventDefault();
+                            this.goToSlide(this.slides.length - 1);
+                            break;
+                    }
+                });
+            }
+
+            /* === TOUCH NAVIGATION === */
+            setupTouchNav() {
+                let touchStartY = 0;
+                let touchStartX = 0;
+
+                document.addEventListener('touchstart', (e) => {
+                    touchStartY = e.touches[0].clientY;
+                    touchStartX = e.touches[0].clientX;
+                }, { passive: true });
+
+                document.addEventListener('touchend', (e) => {
+                    const touchEndY = e.changedTouches[0].clientY;
+                    const touchEndX = e.changedTouches[0].clientX;
+                    const diffY = touchStartY - touchEndY;
+                    const diffX = touchStartX - touchEndX;
+
+                    if (Math.abs(diffY) > Math.abs(diffX) && Math.abs(diffY) > 50) {
+                        if (diffY > 0) {
+                            this.goToSlide(this.currentSlide + 1);
+                        } else {
+                            this.goToSlide(this.currentSlide - 1);
+                        }
+                    }
+                }, { passive: true });
+            }
+
+            /* === PROGRESS BAR === */
+            setupProgressBar() {
+                this.progressBar = document.getElementById('progressBar');
+                this.updateProgressBar();
+
+                window.addEventListener('scroll', () => {
+                    this.updateProgressBar();
+                }, { passive: true });
+            }
+
+            updateProgressBar() {
+                if (!this.progressBar) return;
+                const progress = ((this.currentSlide + 1) / this.slides.length) * 100;
+                this.progressBar.style.width = progress + '%';
+            }
+
+            /* === NAVIGATION DOTS === */
+            setupNavDots() {
+                const navContainer = document.getElementById('navDots');
+                if (!navContainer) return;
+
+                this.slides.forEach((_, i) => {
+                    const dot = document.createElement('button');
+                    dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+                    dot.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+                    dot.addEventListener('click', () => this.goToSlide(i));
+                    navContainer.appendChild(dot);
+                });
+
+                this.navDots = navContainer.querySelectorAll('.nav-dot');
+            }
+
+            updateNavDots() {
+                if (!this.navDots) return;
+                this.navDots.forEach((dot, i) => {
+                    dot.classList.toggle('active', i === this.currentSlide);
+                });
+            }
+
+            /* === GO TO SLIDE === */
+            goToSlide(index) {
+                if (index < 0 || index >= this.slides.length) return;
+                if (this.isScrolling) return;
+
+                this.isScrolling = true;
+                this.currentSlide = index;
+                this.slides[index].scrollIntoView({ behavior: 'smooth' });
+                this.updateProgressBar();
+                this.updateNavDots();
+
+                setTimeout(() => {
+                    this.isScrolling = false;
+                }, 800);
+            }
+        }
+
+        /* === INITIALIZE === */
+        document.addEventListener('DOMContentLoaded', () => {
+            new SlidePresentation();
+        });
+    </script>
+</body>
+</html>

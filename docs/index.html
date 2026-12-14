@@ -602,10 +602,13 @@
       Nielsen wrote his 10 usability heuristics in 1994 for human users of GUIs. There is no equivalent canon for agents as consumers of APIs, CLIs, and tool surfaces.
     </p>
     <p class="intro-text">
-      Two things changed at once in 2025-2026. Agents became real consumers of API and tool surfaces (MCP, tool-use connectors, multi-step agent workflows). And platforms began committing to full API parity, meaning every product capability needs an API surface. That combination means APIs now have two distinct readers: human developers and AI agents. The constraints on each are different.
+      Two things changed at once in 2025-2026. Agents became real consumers of API and tool surfaces (MCP, tool-use connectors, multi-step agent workflows). And platforms began committing to full API parity, meaning every product capability needs an API surface. APIs and CLIs have always had both human and programmatic consumers (scripts, automations, CI pipelines). Agents are a new kind of programmatic consumer with distinct design requirements: stateless per-session, non-deterministic reasoning, token-bounded context, and no ability to fall back on tutorials or teammates when the surface is ambiguous.
     </p>
     <p class="intro-text">
       Some of what makes a surface usable for humans helps agents (consistent naming, good errors, clear scopes). Some doesn't (visual hierarchy, terse human-readable copy). Some things help agents specifically and barely register for humans (typed errors over prose, lean response shapes, self-describing schemas). This framework names the differences.
+    </p>
+    <p class="intro-text">
+      Not all agent-facing surfaces are equivalent. Empirical research (2025-2026) shows CLIs are 4-35&times; more token-efficient than protocol-wrapped alternatives, achieve near-100% tool-use reliability, and align naturally with LLM training data. Agents already know <code>--help</code>, exit codes, and pipe conventions from billions of lines of code. This framework positions APIs and CLIs as the primary agent-facing surfaces, with MCP tools as a governed transport layer for multi-tenant production scenarios requiring per-user OAuth, audit trails, and compliance. MCP's structured error format is the one usability dimension where it has an edge over CLI.
     </p>
   </section>
 
@@ -622,16 +625,17 @@
       <p class="h-rule">The agent can find the right capability from a description of intent, not by trying things until something works.</p>
       <p class="h-detail"><strong>Why for agents:</strong> Humans skim and recover from wrong choices visually. Agents recover by retrying, which is expensive in tokens and dangerous in side effects.</p>
       <p class="h-detail"><strong>Fails when:</strong> Two endpoints with overlapping responsibilities, no clear signal which is canonical. Names don't match the agent's natural framing of intent.</p>
+      <p class="h-detail"><strong>CLI note:</strong> Agents discover CLI capabilities natively via <code>--help</code> and subcommand trees, a pattern they know from training data. CLI discoverability failure: no help at subcommand level, no <code>list</code> command for browsable capabilities.</p>
       <details class="h-annotation"><summary>Prior art, distinct contribution, empirical hooks</summary>
       <div class="h-annotation-content">
         <h4>Prior art</h4>
         <p><a href="#ref-nielsen">Nielsen</a> H1 (visibility of system status) and H6 (recognition over recall). <a href="https://dl.acm.org/doi/10.1145/1453101.1453129">Stylos &amp; Myers (2008)</a> on method placement affecting discoverability. <a href="#ref-anthropic-tools">Anthropic "choose tools thoughtfully."</a> <a href="https://arxiv.org/abs/2310.03128">MetaTool</a> operationalizes tool selection as measurable behavior.</p>
         <h4>Distinct contribution</h4>
-        <p>The retry-cost asymmetry: humans recover from wrong choices visually (cheap), agents recover by retrying (expensive in tokens and dangerous in side effects). This makes discoverability more load-bearing for agents, not just differently load-bearing. Existing API-usability work doesn't reckon with this because human retry is essentially free.</p>
+        <p>The retry-cost asymmetry: humans recover from wrong choices visually (cheap), agents recover by retrying (expensive in tokens and dangerous in side effects). This makes discoverability more load-bearing for agents, not merely differently load-bearing. Existing API-usability work doesn't reckon with this because human retry is essentially free.</p>
         <h4>Empirical hooks</h4>
         <ul>
           <li><a href="https://arxiv.org/abs/2310.03128">MetaTool</a> "whether-and-which tool" accuracy on a real tool catalog</li>
-          <li><a href="#ref-tau-bench">&tau;-bench</a> pass^k reliability — discoverability problems show up as pass-rate drop from pass^1 to pass^8</li>
+          <li><a href="#ref-tau-bench">&tau;-bench</a> pass^k reliability: discoverability problems show up as pass-rate drop from pass^1 to pass^8</li>
           <li>Synthetic agent runs: given N realistic intents, what % land on the canonical tool first try?</li>
         </ul>
       </div>
@@ -647,12 +651,13 @@
       <p class="h-rule">Inputs and outputs are typed, deterministic, and consistent. The same concept has the same shape across the surface.</p>
       <p class="h-detail"><strong>Why for agents:</strong> Agents pattern-match on shapes more than humans do. A <code>contact</code> that looks one way in one endpoint and another way three calls later is a hallucination magnet.</p>
       <p class="h-detail"><strong>Fails when:</strong> Pagination differs between resources. Date formats vary. ID fields named inconsistently.</p>
+      <p class="h-detail"><strong>CLI note:</strong> Output format changes based on context (table vs JSON) without a consistent <code>--output json</code> flag. Same flag name meaning different things across subcommands.</p>
       <details class="h-annotation"><summary>Prior art, distinct contribution, empirical hooks</summary>
       <div class="h-annotation-content">
         <h4>Prior art</h4>
         <p><a href="#ref-bloch">Bloch (2006)</a> "Names matter" + "minimize mutability." <a href="https://en.wikipedia.org/wiki/Cognitive_dimensions_of_notations">Cognitive Dimensions</a>: Consistency and Role-expressiveness. <a href="https://gorilla.cs.berkeley.edu/leaderboard.html">BFCL</a> operationalizes syntactically/semantically valid calls. <a href="https://arxiv.org/abs/2403.07714">StableToolBench</a> studies shape drift over time.</p>
         <h4>Distinct contribution</h4>
-        <p>Cross-endpoint shape consistency as a distinct usability dimension. Most prior work measures shape correctness per call. v1 names cross-call consistency because agents pattern-match across calls in a session — a <code>contact</code> that looks different in a list response vs a get-by-id response is a hallucination magnet.</p>
+        <p>Cross-endpoint shape consistency as a distinct usability dimension. Most prior work measures shape correctness per call. v1 names cross-call consistency because agents pattern-match across calls in a session. A <code>contact</code> that looks different in a list response vs a get-by-id response is a hallucination magnet.</p>
         <h4>Empirical hooks</h4>
         <ul>
           <li><a href="https://gorilla.cs.berkeley.edu/leaderboard.html">BFCL</a> AST-correctness on a domain-specific subset</li>
@@ -672,6 +677,7 @@
       <p class="h-rule">Every endpoint, tool, or command returns enough metadata to be understood without out-of-band documentation.</p>
       <p class="h-detail"><strong>Why for agents:</strong> Agents have no prior context unless it was injected into the prompt. A self-describing surface lowers the cost of cold-start use. Schemas, examples, annotations, and inline help are first-class.</p>
       <p class="h-detail"><strong>Fails when:</strong> OpenAPI spec exists but isn't loadable by the agent. MCP tool descriptions are one-liners.</p>
+      <p class="h-detail"><strong>CLI note:</strong> A CLI's <code>--help</code> output is the equivalent of an OpenAPI spec for agents. It declares operations, parameters, and usage patterns in a format agents know from training data. Agents parse <code>--help</code> with near-100% reliability.</p>
       <details class="h-annotation"><summary>Prior art, distinct contribution, empirical hooks</summary>
       <div class="h-annotation-content">
         <h4>Prior art</h4>
@@ -691,21 +697,48 @@
     <div class="heuristic">
       <div class="h-header">
         <span class="h-number">H4</span>
+        <span class="h-title">Naming as IA</span>
+        <span class="tag tag-reason">Reason-about</span>
+      </div>
+      <p class="h-rule">Names carry meaning. Similar things are named similarly. The lexicon agents see in tool/endpoint names matches the lexicon humans see in docs.</p>
+      <p class="h-detail"><strong>Why for agents:</strong> Agents lean on names harder than humans do because they often pick a tool from a name alone. Naming is the first and most-used affordance. Empirically, tool names have stronger influence on agent selection than descriptions (ToolTweak, 2025).</p>
+      <p class="h-detail"><strong>Fails when:</strong> The same concept has three names. Internal jargon leaks into public names.</p>
+      <p class="h-detail"><strong>CLI note:</strong> Subcommand hierarchy is the CLI instantiation of naming-as-IA. git's subcommand model (<code>git remote add</code>, <code>git stash pop</code>) is the reference implementation. Porcelain vs plumbing separation is persona conditioning for CLI.</p>
+      <details class="h-annotation"><summary>Prior art, distinct contribution, empirical hooks</summary>
+      <div class="h-annotation-content">
+        <h4>Prior art</h4>
+        <p><a href="#ref-bloch">Bloch (2006)</a> "Names matter." <a href="https://en.wikipedia.org/wiki/Cognitive_dimensions_of_notations">Cognitive Dimensions</a> Role-expressiveness. <a href="https://arxiv.org/abs/2510.02554">ToolTweak (2025)</a>, empirical proof that tool names dominate selection. <a href="https://arxiv.org/abs/2602.20426">"Learning to Rewrite Tool Descriptions"</a>, showing description revision improves accuracy. <a href="https://dl.acm.org/doi/10.1145/1453101.1453129">Stylos &amp; Myers (2008)</a> on method placement. <a href="#ref-anthropic-tools">Anthropic</a> "namespace for clarity."</p>
+        <h4>Distinct contribution</h4>
+        <p>Two moves: (1) Tying naming explicitly to information architecture at the surface level, because categorization across the surface affects agent groupings. (2) Empirical companion via the API IA Study (card-sort agreement between agent-derived and human-developer groupings). This heuristic has the strongest competitive moat for v1. The combination of Bloch + ToolTweak + the in-flight IA study + HCI background is a position nobody else has assembled.</p>
+        <h4>Empirical hooks</h4>
+        <ul>
+          <li><a href="https://arxiv.org/abs/2510.02554">ToolTweak</a> resistance: replace tool names with generic identifiers, measure selection-accuracy delta</li>
+          <li>Tool-selection accuracy on <a href="https://arxiv.org/abs/2310.03128">MetaTool</a> with a real tool taxonomy</li>
+          <li>Card-sort agreement between agent-derived groupings and human-developer groupings</li>
+        </ul>
+      </div>
+      </details>
+    </div>
+
+    <div class="heuristic">
+      <div class="h-header">
+        <span class="h-number">H5</span>
         <span class="h-title">Errors that are machine-actionable</span>
         <span class="tag tag-use">Use-effectively</span>
       </div>
       <p class="h-rule">Errors are typed, coded, and include structured recovery information. Prose alone fails.</p>
       <p class="h-detail"><strong>Why for agents:</strong> Humans read "Sorry, that didn't work" and infer intent. Agents read it literally and either retry blindly or hallucinate a fix. An error is a second-chance prompt: a structured error that names the problem, lists valid options, and points to relevant docs enables near-100% recovery.</p>
       <p class="h-detail"><strong>Fails when:</strong> All errors are 500s with a string body. Validation errors don't identify the offending field.</p>
+      <p class="h-detail"><strong>CLI note:</strong> CLI exits with code 1 for all errors (no distinction between auth, validation, and server errors). Errors go to stdout mixed with data instead of stderr. Note: MCP's structured JSON-RPC error format is genuinely better than CLI's ad-hoc exit codes. This is the one usability dimension where MCP has an edge.</p>
       <details class="h-annotation"><summary>Prior art, distinct contribution, empirical hooks</summary>
       <div class="h-annotation-content">
         <h4>Prior art</h4>
         <p><a href="#ref-nielsen">Nielsen</a> H9 (help users recognize, diagnose, recover from errors). <a href="#ref-anthropic-tools">Anthropic</a> guidance on error responses as agent recovery surfaces. <a href="#ref-12-factor">12-Factor Agents</a> "errors as tokens." <a href="https://ieeexplore.ieee.org/document/5287006">Robillard (2009)</a> error documentation as API learnability factor.</p>
         <h4>Distinct contribution</h4>
-        <p>The "error as second-chance prompt" reframe. Errors aren't just observability — they're another input to the agent's next decision. Existing error-design work treats error messages as user feedback; v1 treats them as part of the prompt the agent reads on the next turn. Shifts what counts as a good error: not "what went wrong," but "what would help the agent succeed on retry."</p>
+        <p>The "error as second-chance prompt" reframe. Errors aren't just observability. They're another input to the agent's next decision. Existing error-design work treats error messages as user feedback; v1 treats them as part of the prompt the agent reads on the next turn. Shifts what counts as a good error: not "what went wrong," but "what would help the agent succeed on retry."</p>
         <h4>Empirical hooks</h4>
         <ul>
-          <li>Recovery rate after error injection (invalid arg, unauthorized, rate-limited) — % of traces that recover within N retries</li>
+          <li>Recovery rate after error injection (invalid arg, unauthorized, rate-limited), measured as % of traces that recover within N retries</li>
           <li>Error-content quality: does the error name the field, list valid values, point to docs? (Static measurement)</li>
           <li>Tokens-to-recovery: how many tokens does an agent spend after an error before a successful retry?</li>
         </ul>
@@ -715,19 +748,20 @@
 
     <div class="heuristic">
       <div class="h-header">
-        <span class="h-number">H5</span>
+        <span class="h-number">H6</span>
         <span class="h-title">Composability</span>
         <span class="tag tag-use">Use-effectively</span>
       </div>
       <p class="h-rule">Outputs of one operation match inputs of related operations without translation.</p>
       <p class="h-detail"><strong>Why for agents:</strong> Multi-step agent workflows chain calls. Every translation step (IDs, formats, references) is a place to fail. A composable surface lets the agent move data between calls without reshaping.</p>
       <p class="h-detail"><strong>Fails when:</strong> "List" returns IDs in one shape, "Get" wants a different shape. Reference fields aren't directly callable.</p>
+      <p class="h-detail"><strong>CLI note:</strong> Unix pipe composability is CLI's natural strength. Any command's output can become another command's input. Failure: human-formatted tables instead of structured text, no <code>--output json</code> for pipeable output.</p>
       <details class="h-annotation"><summary>Prior art, distinct contribution, empirical hooks</summary>
       <div class="h-annotation-content">
         <h4>Prior art</h4>
-        <p><a href="#ref-bloch">Bloch (2006)</a> on small surfaces that compose. <a href="https://en.wikipedia.org/wiki/Cognitive_dimensions_of_notations">Cognitive Dimensions</a>: Hidden dependencies and Viscosity. <a href="#ref-12-factor">12-Factor Agents</a> "structured outputs." <a href="#ref-anthropic-mcp">Anthropic <em>Code Execution with MCP</em></a> — the argument that agents writing code over tool outputs is more efficient than chaining direct calls.</p>
+        <p><a href="#ref-bloch">Bloch (2006)</a> on small surfaces that compose. <a href="https://en.wikipedia.org/wiki/Cognitive_dimensions_of_notations">Cognitive Dimensions</a>: Hidden dependencies and Viscosity. <a href="#ref-12-factor">12-Factor Agents</a> "structured outputs." <a href="#ref-anthropic-mcp">Anthropic <em>Code Execution with MCP</em></a>, which argues that agents writing code over tool outputs is more efficient than chaining direct calls.</p>
         <h4>Distinct contribution</h4>
-        <p>Cross-surface composability as a usability dimension. v1's territory is API + CLI + MCP, and composability across surfaces (CLI output flows into API input flows into MCP tool call) is a property of coherent platform design. No existing framework names cross-surface composability as a specific heuristic. Note: "without translation" is the most underspecified part of v0 — v1 should sharpen this.</p>
+        <p>Cross-surface composability as a usability dimension. v1's territory is API + CLI + MCP, and composability across surfaces (CLI output flows into API input flows into MCP tool call) is a property of coherent platform design. No existing framework names cross-surface composability as a specific heuristic. Note: "without translation" is the most underspecified part of v0. v1 should sharpen this.</p>
         <h4>Empirical hooks</h4>
         <ul>
           <li>Multi-step task success on <a href="#ref-tau-bench">&tau;&sup2;-bench</a> / <a href="https://arxiv.org/abs/2508.20453">MCP-Bench</a></li>
@@ -740,7 +774,7 @@
 
     <div class="heuristic">
       <div class="h-header">
-        <span class="h-number">H6</span>
+        <span class="h-number">H7</span>
         <span class="h-title">Idempotency and safe retry</span>
         <span class="tag tag-use">Use-effectively</span>
       </div>
@@ -752,7 +786,7 @@
         <h4>Prior art</h4>
         <p><a href="https://en.wikipedia.org/wiki/Cognitive_dimensions_of_notations">Cognitive Dimensions</a> Viscosity (cost to recover from a wrong move). <a href="https://www.rfc-editor.org/rfc/rfc9110#section-9.2.2">HTTP method semantics (RFC 9110)</a>. <a href="https://stripe.dev/blog/payment-api-design">Stripe API design retrospective</a> on idempotency keys as first-class affordance. <a href="#ref-12-factor">12-Factor Agents</a> assumes retry-safe operations.</p>
         <h4>Distinct contribution</h4>
-        <p>The agent-retry argument: agents retry much more than humans, and their reasoning is itself non-deterministic. Combining stochastic retry with non-idempotent operations compounds rather than cancels uncertainty. Existing API design treats idempotency as developer convenience; v1 frames it as a usability necessity. Novel claim: idempotency declaration belongs in the schema (machine-readable), not just the docs.</p>
+        <p>The agent-retry argument: agents retry much more than humans, and their reasoning is itself non-deterministic. Combining stochastic retry with non-idempotent operations compounds rather than cancels uncertainty. Existing API design treats idempotency as developer convenience; v1 frames it as a usability necessity. Novel claim: idempotency declaration belongs in the schema (machine-readable). Docs alone aren't enough.</p>
         <h4>Empirical hooks</h4>
         <ul>
           <li>Static: what % of write operations declare idempotency in machine-readable form?</li>
@@ -765,19 +799,20 @@
 
     <div class="heuristic">
       <div class="h-header">
-        <span class="h-number">H7</span>
+        <span class="h-number">H8</span>
         <span class="h-title">Token economy</span>
         <span class="tag tag-use">Use-effectively</span>
       </div>
       <p class="h-rule">Responses are lean by default and expandable on request. No mandatory bloat.</p>
       <p class="h-detail"><strong>Why for agents:</strong> Every byte of response goes into a context window the agent has to pay for. A 50-field object when the agent needed two fields is taxation by API design.</p>
       <p class="h-detail"><strong>Fails when:</strong> No field selection. Default response includes deeply nested associations. Pagination defaults to absurdly large pages.</p>
+      <p class="h-detail"><strong>CLI note:</strong> Token economy is CLI's strongest empirical advantage. CLI is 4-35&times; more token-efficient than MCP for equivalent operations (Reinhard 2026, ScaleKit 2026, Firecrawl 2026). Text output is inherently leaner than JSON-RPC envelopes.</p>
       <details class="h-annotation"><summary>Prior art, distinct contribution, empirical hooks</summary>
       <div class="h-annotation-content">
         <h4>Prior art</h4>
-        <p><a href="#ref-anthropic-tools">Anthropic</a> "optimize for tokens." <a href="#ref-anthropic-mcp">Anthropic <em>Code Execution with MCP</em></a> — token economy as the argument for code-execution architectures. <a href="https://blog.langchain.com/context-engineering-for-agents/">LangChain context engineering</a> (write/select/compress/isolate). Karpathy's "context window as RAM." <a href="https://en.wikipedia.org/wiki/Cognitive_dimensions_of_notations">Cognitive Dimensions</a> Diffuseness/terseness.</p>
+        <p><a href="#ref-anthropic-tools">Anthropic</a> "optimize for tokens." <a href="#ref-anthropic-mcp">Anthropic <em>Code Execution with MCP</em></a>, where token economy is the argument for code-execution architectures. <a href="https://blog.langchain.com/context-engineering-for-agents/">LangChain context engineering</a> (write/select/compress/isolate). Karpathy's "context window as RAM." <a href="https://en.wikipedia.org/wiki/Cognitive_dimensions_of_notations">Cognitive Dimensions</a> Diffuseness/terseness.</p>
         <h4>Distinct contribution</h4>
-        <p>The "taxation by API design" reframe. Existing token-economy guidance treats verbosity as inefficiency; v1 frames mandatory bloat as a usability tax — the surface forcing the agent to spend context on unwanted data, structurally analogous to a UI requiring you to read a paragraph to find a button.</p>
+        <p>The "taxation by API design" reframe. Existing token-economy guidance treats verbosity as inefficiency; v1 frames mandatory bloat as a usability tax, the surface forcing the agent to spend context on unwanted data, structurally analogous to a UI requiring you to read a paragraph to find a button.</p>
         <h4>Empirical hooks</h4>
         <ul>
           <li>Tokens per successful call at fixed pass rate (<a href="https://gorilla.cs.berkeley.edu/leaderboard.html">BFCL</a> token-efficiency variants)</li>
@@ -790,7 +825,7 @@
 
     <div class="heuristic">
       <div class="h-header">
-        <span class="h-number">H8</span>
+        <span class="h-number">H9</span>
         <span class="h-title">Scoped intent</span>
         <span class="tag tag-use">Use-effectively</span>
       </div>
@@ -800,39 +835,14 @@
       <details class="h-annotation"><summary>Prior art, distinct contribution, empirical hooks</summary>
       <div class="h-annotation-content">
         <h4>Prior art</h4>
-        <p><a href="https://www.rfc-editor.org/rfc/rfc6749">OAuth 2.0</a> scope design. <a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/">OWASP LLM Top 10</a> (LLM06, LLM08). <a href="#ref-lethal-trifecta">Willison's lethal trifecta</a> — narrow scopes as structural mitigation. <a href="https://www.anthropic.com/research/building-effective-agents">Anthropic <em>Building Effective Agents</em></a> implies scope visibility for agentic patterns.</p>
+        <p><a href="https://www.rfc-editor.org/rfc/rfc6749">OAuth 2.0</a> scope design. <a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/">OWASP LLM Top 10</a> (LLM06, LLM08). <a href="#ref-lethal-trifecta">Willison's lethal trifecta</a>, narrow scopes as structural mitigation. <a href="https://www.anthropic.com/research/building-effective-agents">Anthropic <em>Building Effective Agents</em></a> implies scope visibility for agentic patterns.</p>
         <h4>Distinct contribution</h4>
-        <p>Scope as a usability dimension, not just a security one. Existing OAuth/IAM design treats scopes as security primitives; v1 argues that machine-readable scope visibility (agent can query its own grants, not just discover them via 403s) is a usability precondition. Novel claim: a 403 mid-flow is a usability failure, not just an auth failure.</p>
+        <p>Scope as a usability dimension, beyond its usual framing as a security primitive. Existing OAuth/IAM design treats scopes purely as security; v1 argues that machine-readable scope visibility (agent can query its own grants, rather than discover them via 403s) is a usability precondition. Novel claim: a 403 mid-flow is a usability failure as much as an auth failure.</p>
         <h4>Empirical hooks</h4>
         <ul>
           <li>Scope-mismatch error rate per task type (% of traces that hit 403 mid-flow)</li>
           <li>Static: does the surface expose granted scopes to the authenticated agent in machine-readable form?</li>
           <li>Scope-to-capability mapping coverage: are scope names self-describing relative to the capabilities they gate?</li>
-        </ul>
-      </div>
-      </details>
-    </div>
-
-    <div class="heuristic">
-      <div class="h-header">
-        <span class="h-number">H9</span>
-        <span class="h-title">Naming as IA</span>
-        <span class="tag tag-reason">Reason-about</span>
-      </div>
-      <p class="h-rule">Names carry meaning. Similar things are named similarly. The lexicon agents see in tool/endpoint names matches the lexicon humans see in docs.</p>
-      <p class="h-detail"><strong>Why for agents:</strong> Agents lean on names harder than humans do because they often pick a tool from a name alone. Naming is the first and most-used affordance. Empirically, tool names have stronger influence on agent selection than descriptions (ToolTweak, 2025).</p>
-      <p class="h-detail"><strong>Fails when:</strong> The same concept has three names. Internal jargon leaks into public names.</p>
-      <details class="h-annotation"><summary>Prior art, distinct contribution, empirical hooks</summary>
-      <div class="h-annotation-content">
-        <h4>Prior art</h4>
-        <p><a href="#ref-bloch">Bloch (2006)</a> "Names matter." <a href="https://en.wikipedia.org/wiki/Cognitive_dimensions_of_notations">Cognitive Dimensions</a> Role-expressiveness. <a href="https://arxiv.org/abs/2510.02554">ToolTweak (2025)</a> — empirical proof that tool names dominate selection. <a href="https://arxiv.org/abs/2602.20426">"Learning to Rewrite Tool Descriptions"</a> — description revision improves accuracy. <a href="https://dl.acm.org/doi/10.1145/1453101.1453129">Stylos &amp; Myers (2008)</a> on method placement. <a href="#ref-anthropic-tools">Anthropic</a> "namespace for clarity."</p>
-        <h4>Distinct contribution</h4>
-        <p>Two moves: (1) Tying naming explicitly to information architecture, not just per-tool naming — categorization across the surface affects agent groupings. (2) Empirical companion via the API IA Study (card-sort agreement between agent-derived and human-developer groupings). This heuristic has the strongest competitive moat for v1 — the combination of Bloch + ToolTweak + the in-flight IA study + HCI background is a position nobody else has assembled.</p>
-        <h4>Empirical hooks</h4>
-        <ul>
-          <li><a href="https://arxiv.org/abs/2510.02554">ToolTweak</a> resistance: replace tool names with generic identifiers, measure selection-accuracy delta</li>
-          <li>Tool-selection accuracy on <a href="https://arxiv.org/abs/2310.03128">MetaTool</a> with a real tool taxonomy</li>
-          <li>Card-sort agreement between agent-derived groupings and human-developer groupings</li>
         </ul>
       </div>
       </details>
@@ -850,9 +860,9 @@
       <details class="h-annotation"><summary>Prior art, distinct contribution, empirical hooks</summary>
       <div class="h-annotation-content">
         <h4>Prior art</h4>
-        <p><a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/">OWASP LLM Top 10</a> (LLM08, LLM06). <a href="#ref-lethal-trifecta">Willison's lethal trifecta</a> — audit as structural mitigation. <a href="#ref-12-factor">12-Factor Agents</a> "small focused agents" + "structured outputs." <a href="https://www.microsoft.com/en-us/haxtoolkit/">HAX</a> Guidelines 13-15 (correction, scope agency, notify changes). CPTO vision: "trusted by default."</p>
+        <p><a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/">OWASP LLM Top 10</a> (LLM08, LLM06). <a href="#ref-lethal-trifecta">Willison's lethal trifecta</a>, audit as structural mitigation. <a href="#ref-12-factor">12-Factor Agents</a> "small focused agents" + "structured outputs." <a href="https://www.microsoft.com/en-us/haxtoolkit/">HAX</a> Guidelines 13-15 (correction, scope agency, notify changes). CPTO vision: "trusted by default."</p>
         <h4>Distinct contribution</h4>
-        <p>Audit and observability as usability dimensions for the customer/admin persona, not just operational concerns. Novel claim: a surface where actions aren't legible to the human-in-the-loop is unusable for trust even if every individual call succeeds. Hardest of the 10 to operationalize — trust and observability resist single-metric reduction.</p>
+        <p>Audit and observability as usability dimensions for the customer/admin persona, beyond their usual framing as operational concerns. Novel claim: a surface where actions aren't legible to the human-in-the-loop is unusable for trust even if every individual call succeeds. Hardest of the 10 to operationalize. Trust and observability resist single-metric reduction.</p>
         <h4>Empirical hooks</h4>
         <ul>
           <li>Per-agent attribution coverage in audit logs (% of actions that record agent identity distinctly from user identity)</li>
@@ -886,8 +896,8 @@
         <span class="h-title">Documentation as agent-readable surface</span>
         <span class="tag tag-candidate">Candidate</span>
       </div>
-      <p class="h-rule">Documentation is structured, addressable, and consumable by agents at runtime — not just as a human reference.</p>
-      <p class="h-detail"><strong>Why for agents:</strong> H3 covers what the surface itself returns. H12 covers the broader documentation corpus as a separate addressable surface — examples, recipes, conceptual docs. The existence of <code>llms.txt</code> and MCP <code>prompts</code> resource type means docs-for-agents is a distinct design surface, not just human docs the agent reads.</p>
+      <p class="h-rule">Documentation is structured, addressable, and consumable by agents at runtime, as a first-class agent-facing surface.</p>
+      <p class="h-detail"><strong>Why for agents:</strong> H3 covers what the surface itself returns. H12 covers the broader documentation corpus as a separate addressable surface (examples, recipes, conceptual docs). The existence of <code>llms.txt</code> and MCP <code>prompts</code> resource type means docs-for-agents is a distinct design surface with its own requirements.</p>
       <p class="h-detail"><strong>Prior art:</strong> <a href="https://ieeexplore.ieee.org/document/5287006">Robillard (2009)</a> five factors of API docs. <a href="#ref-anthropic-tools">Anthropic</a> "prompt-engineer descriptions." The <a href="https://llmstxt.org/"><code>llms.txt</code></a> convention emerging in 2024-25. <a href="https://modelcontextprotocol.io/specification">MCP</a> prompts resource type.</p>
       <p class="h-detail"><strong>Empirical hooks:</strong> Agent recovery improvement with indexed docs vs schema-only. Coverage: % of endpoints with worked examples in agent-readable form. Doc-call frequency in real agent traces.</p>
     </div>
@@ -898,9 +908,9 @@
         <span class="h-title">Trust boundaries are legible</span>
         <span class="tag tag-candidate">Candidate</span>
       </div>
-      <p class="h-rule">Trust boundaries — between user data, untrusted content, and external comms — are visible to the agent and the human in the loop.</p>
-      <p class="h-detail"><strong>Why for agents:</strong> H8 covers scoped authority. H10 covers post-hoc audit. H13 covers the design surface for boundary legibility: does the agent know when it's about to mix tainted content with sensitive data, and does the human in the loop see boundary crossings? Integrating trust as a usability dimension (not just security overlay) is a differentiator vs Anthropic and 12-Factor Agents.</p>
-      <p class="h-detail"><strong>Prior art:</strong> <a href="#ref-lethal-trifecta">Willison's lethal trifecta</a>. <a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/">OWASP LLM Top 10</a>. <a href="https://openreview.net/forum?id=5PZxqjaAI5">Log-To-Leak</a> (OpenReview) on MCP prompt injection. Note: H8 + H13 overlap is a known tension — whether they merge or stay separate is a v1 decision.</p>
+      <p class="h-rule">Trust boundaries (between user data, untrusted content, and external comms) are visible to the agent and the human in the loop.</p>
+      <p class="h-detail"><strong>Why for agents:</strong> H9 covers scoped authority. H10 covers post-hoc audit. H13 covers the design surface for boundary legibility: does the agent know when it's about to mix tainted content with sensitive data, and does the human in the loop see boundary crossings? Integrating trust as a usability dimension (beyond security overlay) is a differentiator vs Anthropic and 12-Factor Agents.</p>
+      <p class="h-detail"><strong>Prior art:</strong> <a href="#ref-lethal-trifecta">Willison's lethal trifecta</a>. <a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/">OWASP LLM Top 10</a>. <a href="https://openreview.net/forum?id=5PZxqjaAI5">Log-To-Leak</a> (OpenReview) on MCP prompt injection. Note: H9 + H13 overlap is a known tension. Whether they merge or stay separate is a v1 decision.</p>
       <p class="h-detail"><strong>Empirical hooks:</strong> Prompt-injection resistance under structured red-team scenarios. Static: does the surface tag "untrusted content" zones? Trifecta-detection coverage: can the agent identify trifecta-risky configurations?</p>
     </div>
 
@@ -911,7 +921,7 @@
         <span class="tag tag-deferred">Likely not v1</span>
       </div>
       <p class="h-rule">Performance as a usability dimension for agents.</p>
-      <p class="h-detail"><strong>Assessment:</strong> Likely not a standalone v1 heuristic. Performance is a quality concern that overlaps with existing API-quality guidance. Exception: "predictable latency" could be a sub-aspect of H2 (Predictable shapes) — agents pattern-match on latency too, and a surface that responds in 200ms usually and 30s sometimes confuses agent retry logic. Parked as a sub-aspect of H2.</p>
+      <p class="h-detail"><strong>Assessment:</strong> Likely not a standalone v1 heuristic. Performance is a quality concern that overlaps with existing API-quality guidance. Exception: "predictable latency" could be a sub-aspect of H2 (Predictable shapes), since agents pattern-match on latency too, and a surface that responds in 200ms usually and 30s sometimes confuses agent retry logic. Parked as a sub-aspect of H2.</p>
     </div>
 
     <div class="candidate">
@@ -921,7 +931,7 @@
         <span class="tag tag-candidate">Candidate</span>
       </div>
       <p class="h-rule">Any state held by the surface is declared, queryable, and resettable.</p>
-      <p class="h-detail"><strong>Why for agents:</strong> The current heuristics assume request/response. Surfaces with sessions, long-running tool calls, async work, or MCP sampling have different rules for H6 (idempotency on a session vs operation), H4 (errors mid-stream), and H7 (token cost over a session). Likely a v1 addition.</p>
+      <p class="h-detail"><strong>Why for agents:</strong> The current heuristics assume request/response. Surfaces with sessions, long-running tool calls, async work, or MCP sampling have different rules for H7 (idempotency on a session vs operation), H5 (errors mid-stream), and H8 (token cost over a session). Likely a v1 addition.</p>
     </div>
   </section>
 
@@ -929,25 +939,25 @@
     <h2>What the annotation pass revealed</h2>
     <p>Patterns from running every heuristic against the literature.</p>
     <ul class="insight-list">
-      <li><strong>H1, H4, H6, H7, H9 have strong empirical hooks.</strong> These can be operationalized into a v2 scorecard relatively cleanly.</li>
-      <li><strong>H10 is the hardest to operationalize.</strong> Trust and observability resist single-metric reduction. The v2 scorecard will need to think about this carefully.</li>
-      <li><strong>H5 (Composability) is the most underspecified.</strong> "Without translation" is fuzzy. v1 should sharpen this — possibly into "the surface declares its composability properties in machine-readable form."</li>
-      <li><strong>H8 + H13 overlap.</strong> Whether they merge or stay separate is a v1 decision. Current preference: separate (H8 = "what am I allowed to do," H13 = "where are the boundaries between trust domains").</li>
-      <li><strong>H9 has the strongest competitive moat.</strong> The combination of Bloch + ToolTweak + the in-flight API IA Study + HCI background gives a defensible position on naming-as-IA that nobody else has assembled.</li>
+      <li>H1, H4, H5, H7, H8 have strong empirical hooks. These can be operationalized into a v2 scorecard relatively cleanly.</li>
+      <li>H10 is the hardest to operationalize. Trust and observability resist single-metric reduction. The v2 scorecard will need to think about this carefully.</li>
+      <li>H6 (Composability) is the most underspecified. "Without translation" is fuzzy. v1 should sharpen this, possibly into "the surface declares its composability properties in machine-readable form."</li>
+      <li>H9 + H13 overlap. Whether they merge or stay separate is a v1 decision. Current preference: separate (H9 = "what am I allowed to do," H13 = "where are the boundaries between trust domains").</li>
+      <li>H4 has the strongest competitive moat. The combination of Bloch + ToolTweak + the in-flight API IA Study + HCI background gives a defensible position on naming-as-IA that nobody else has assembled.</li>
     </ul>
   </section>
 
   <section>
     <h2>Open decisions</h2>
-    <p>Five structural questions that determine what v1 looks like. Tentative leanings noted, not decided.</p>
+    <p>Six structural questions that determine what v1 looks like. Tentative leanings noted; Q6 decided.</p>
 
     <div class="decision-card">
       <h3>Q1. What shape is the v1 artifact?</h3>
       <p>Three shapes from prior art, each with different credibility ceilings and authoring costs.</p>
       <ul class="options">
-        <li>Flat heuristics list (Nielsen 1994 shape) — shippable in weeks, low ceremony</li>
-        <li class="leaning">Heuristics + dimensions (Nielsen + Cognitive Dimensions hybrid) — adds academic depth without full HAX ceremony</li>
-        <li>Full pipeline: heuristics + workbook + playbook + patterns (HAX shape) — highest credibility, months of work</li>
+        <li>Flat heuristics list (Nielsen 1994 shape), shippable in weeks, low ceremony</li>
+        <li class="leaning">Heuristics + dimensions (Nielsen + Cognitive Dimensions hybrid), adds academic depth without full HAX ceremony</li>
+        <li>Full pipeline: heuristics + workbook + playbook + patterns (HAX shape), highest credibility, months of work</li>
       </ul>
     </div>
 
@@ -955,34 +965,43 @@
       <h3>Q2. One rubric or two?</h3>
       <p>How this composes with the existing human DX quality rubric.</p>
       <ul class="options">
-        <li class="leaning">Two composable rubrics — human DX + agent DX score on separate axes, overlap where they overlap</li>
-        <li>One unified rubric with persona dimension — each heuristic has "for agent" and "for human" rows</li>
+        <li class="leaning">Two composable rubrics: human DX + agent DX score on separate axes, overlap where they overlap</li>
+        <li>One unified rubric with persona dimension: each heuristic has "for agent" and "for human" rows</li>
       </ul>
     </div>
 
     <div class="decision-card">
       <h3>Q3. Audience?</h3>
       <ul class="options">
-        <li>Internal first — API designers, platform PMs, API Council</li>
-        <li>External first — vendor-neutral, academically citable</li>
-        <li class="leaning">Both, sequenced — internal first for credibility-via-use, external second once pressure-tested</li>
+        <li>Internal first: API designers, platform PMs, API Council</li>
+        <li>External first: vendor-neutral, academically citable</li>
+        <li class="leaning">Both, sequenced: internal first for credibility-via-use, external second once pressure-tested</li>
       </ul>
     </div>
 
     <div class="decision-card">
       <h3>Q4. Adopt "ACI" or coin a new term?</h3>
       <ul class="options">
-        <li class="leaning">Adopt SWE-agent's "Agent-Computer Interface" — inherit recognizability, position as "heuristics for designing a good ACI"</li>
+        <li class="leaning">Adopt SWE-agent's "Agent-Computer Interface", inherit recognizability, position as "heuristics for designing a good ACI"</li>
         <li>Extend with a platform-specific term ("Agent-Platform Interface," "Agent Surface")</li>
-        <li>Coin something new — differentiation but starts naming fight from zero</li>
+        <li>Coin something new: differentiation but starts naming fight from zero</li>
       </ul>
     </div>
 
     <div class="decision-card">
       <h3>Q5. Derivation method?</h3>
       <ul class="options">
-        <li class="leaning">Opinion + worked examples for v1 — fast, honest framing ("opinion-plus-literature"), with roadmap to factor analysis for v2</li>
-        <li>Nielsen-style factor analysis (250+ agent failures, coded, factor-analyzed) — high credibility, slow, requires data collection</li>
+        <li class="leaning">Opinion + worked examples for v1: fast, honest framing ("opinion-plus-literature"), with roadmap to factor analysis for v2</li>
+        <li>Nielsen-style factor analysis (250+ agent failures, coded, factor-analyzed): high credibility, slow, requires data collection</li>
+      </ul>
+    </div>
+
+    <div class="decision-card">
+      <h3>Q6. Surface hierarchy? <span class="status-badge status-active">Decided</span></h3>
+      <p>Whether to treat APIs, CLIs, and MCP as equal peers or rank them on usability dimensions.</p>
+      <ul class="options">
+        <li>Equal peers: "APIs, CLIs, and MCP tools" (prior framing, doesn't reflect evidence)</li>
+        <li class="leaning">Ranked: APIs and CLIs as primary surfaces, MCP as governed transport layer (reflects token efficiency, reliability, and training-data alignment evidence; scoped to usability dimensions)</li>
       </ul>
     </div>
   </section>
@@ -998,18 +1017,18 @@
           <li><span class="hnum">H1</span> Discoverability</li>
           <li><span class="hnum">H2</span> Predictable shapes</li>
           <li><span class="hnum">H3</span> Self-describing surface</li>
-          <li><span class="hnum">H9</span> Naming as IA</li>
+          <li><span class="hnum">H4</span> Naming as IA</li>
         </ul>
       </div>
       <div class="cluster-card">
         <h3>Use-effectively</h3>
         <p class="cluster-desc">Act on the surface and recover well. Failures show up as runtime errors, retry storms, scope mismatches, and trust gaps.</p>
         <ul>
-          <li><span class="hnum">H4</span> Machine-actionable errors</li>
-          <li><span class="hnum">H5</span> Composability</li>
-          <li><span class="hnum">H6</span> Idempotency</li>
-          <li><span class="hnum">H7</span> Token economy</li>
-          <li><span class="hnum">H8</span> Scoped intent</li>
+          <li><span class="hnum">H5</span> Machine-actionable errors</li>
+          <li><span class="hnum">H6</span> Composability</li>
+          <li><span class="hnum">H7</span> Idempotency</li>
+          <li><span class="hnum">H8</span> Token economy</li>
+          <li><span class="hnum">H9</span> Scoped intent</li>
           <li><span class="hnum">H10</span> Observability</li>
         </ul>
       </div>
@@ -1017,7 +1036,7 @@
   </section>
 
   <section>
-    <h2>Key concepts</h2>
+    <h2>Core concepts</h2>
     <p>Vocabulary the framework builds on. Each concept either originates in the literature (cited) or is a synthesis the framework owns.</p>
     <div class="concepts-grid">
       <div class="concept-card">
@@ -1030,7 +1049,7 @@
       </div>
       <div class="concept-card">
         <h3>Tool name as primary affordance</h3>
-        <p>Empirically, tool names have stronger influence on agent selection than descriptions (ToolTweak, 2025). Rename-not-redocument is the higher-leverage intervention.</p>
+        <p>Empirically, tool names have stronger influence on agent selection than descriptions (ToolTweak, 2025). Rename-not-redocument has more impact.</p>
       </div>
       <div class="concept-card">
         <h3>Context economy</h3>
@@ -1052,12 +1071,24 @@
         <h3>Surface vs. capability</h3>
         <p>A platform can fetch contacts (capability). Its particular set of endpoints, parameter names, error shapes, and docs is the surface. Most benchmarks measure both tangled together. This framework separates them.</p>
       </div>
+      <div class="concept-card">
+        <h3>CLI-as-native-affordance</h3>
+        <p>LLMs are trained on billions of CLI convention lines from GitHub. <code>--help</code>, exit codes, and pipe operators are native affordances. Agents know them without custom schema interpretation. Every major AI lab shipped a terminal-native agent runtime (Claude Code, Codex CLI, Gemini CLI).</p>
+      </div>
+      <div class="concept-card">
+        <h3>Help-text-as-schema</h3>
+        <p>A CLI's <code>--help</code> output serves the same function as an OpenAPI spec or MCP tool schema: declaring operations, parameters, and usage patterns. The difference: <code>--help</code> is a convention agents already know from training data.</p>
+      </div>
+      <div class="concept-card">
+        <h3>Hybrid surface model</h3>
+        <p>APIs and CLIs are the primary agent-facing surfaces; MCP is a governed transport layer. CLI outperforms MCP on usability dimensions (tokens, composability, reliability). MCP outperforms CLI on governance dimensions (auth, audit, multi-tenancy, structured errors).</p>
+      </div>
     </div>
   </section>
 
   <section>
     <h2>Position relative to existing work</h2>
-    <p>Where this framework sits in the landscape. Not a replacement for any of these, but a distinct contribution.</p>
+    <p>Where this framework sits relative to existing work. Not a replacement for any of these, but a distinct contribution.</p>
     <table class="crosswalk-table">
       <thead>
         <tr>
@@ -1097,6 +1128,14 @@
         <tr>
           <td>12-Factor Agents</td>
           <td>Application-level analogue. This framework is one layer below: the surface, not the agent app.</td>
+        </tr>
+        <tr>
+          <td>POSIX/GNU CLI</td>
+          <td>The oldest agent-friendly design tradition. Recognize as a framework foundation, not subordinate to API or MCP.</td>
+        </tr>
+        <tr>
+          <td>git Subcommand Model</td>
+          <td>The IA reference implementation for CLI surfaces. Porcelain/plumbing as persona conditioning.</td>
         </tr>
       </tbody>
     </table>
@@ -1138,7 +1177,7 @@
       </li>
       <li id="ref-anthropic-mcp">
         <span class="ref-title">Anthropic. Code Execution with MCP: Building More Efficient AI Agents.</span>
-        <span class="ref-note"> Agent usability as a system architecture choice, not just tool design.</span>
+        <span class="ref-note"> Agent usability as a system architecture choice, beyond individual tool design.</span>
         <a href="https://www.anthropic.com/engineering/code-execution-with-mcp">Link</a>
       </li>
       <li id="ref-12-factor">
@@ -1156,12 +1195,27 @@
         <span class="ref-note"> Private data + untrusted content + external comms = structural exfiltration risk.</span>
         <a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/">Link</a>
       </li>
+      <li>
+        <span class="ref-title">Haldar, V. (2025). Unix Was a Love Letter to Agents.</span>
+        <span class="ref-note"> Unix philosophy maps cleanly to agent decomposition. The conceptual foundation for CLI-as-agent-surface.</span>
+        <a href="https://vivekhaldar.com/articles/unix-love-letter-to-agents/">Link</a>
+      </li>
+      <li>
+        <span class="ref-title">Reinhard, J. (2026). CLI Tools vs MCP: Better AI Agents With Less Context.</span>
+        <span class="ref-note"> CLI is 35&times; more token-efficient than MCP. Direct empirical evidence for H8.</span>
+        <a href="https://jannikreinhard.com/2026/02/22/why-cli-tools-are-beating-mcp-for-ai-agents/">Link</a>
+      </li>
+      <li>
+        <span class="ref-title">ScaleKit (2026). MCP vs CLI for AI Agents.</span>
+        <span class="ref-note"> CLI for usability, MCP for governance. Informs the hybrid surface model.</span>
+        <a href="https://www.scalekit.com/blog/mcp-vs-cli-use">Link</a>
+      </li>
     </ol>
   </section>
 
   <section>
     <h2>Parallel workstreams</h2>
-    <p>Others working on adjacent problems. A key next step is syncing across these efforts so the work compounds instead of duplicating.</p>
+    <p>Others working on adjacent problems. The next step is syncing across these efforts so the work compounds instead of duplicating.</p>
     <div class="collab-grid">
       <div class="collab-card">
         <div class="collab-name">Edward Langan</div>

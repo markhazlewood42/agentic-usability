@@ -1,0 +1,17 @@
+"SJ  NB - I removed all Reddit accounts since there was no way to tie them back to an individual for outreach. 
+
+How this list was built
+
+We searched Common Room for Activities in the last 72 hours whose content contains any of ~40 keywords across three themes the PM specified: tooling (HubSpot CLI, SDK, MCP, Claude Code, Cursor, Windsurf, Cline, LangChain/Graph, CrewAI, Mastra, Vercel AI SDK, Claude/OpenAI Agent SDKs, function calling, structured outputs, Service Keys, Private/Public/OAuth apps), personas (CRM agent, RevOps, partner/solutions architect, integration developer, technical marketer, vibe coding, AI-native, agent orchestration), and friction (MCP rate limits/scopes/capabilities, API rate limits, scoped API). This covered ~400 activities out of ~3,000 matching over the full 30-day window — we went with the tightest slice so the list skews to truly current activity. Every person here has at least one activity whose text we verified locally contains one of the keywords.
+
+How ranking works
+
+Each contact's score weights friction mentions highest (5×), then technical tooling keywords (3×), persona keywords (2×), participation in discussion channels like Reddit, HubSpot Khoros, and HubSpot Developers Slack (2× per discussion activity, to favor back-and-forth over LinkedIn broadcasts), and raw activity count. We then apply a title multiplier biased toward RevOps practitioners, solutions/partner architects, GTM engineers, HubSpot specialists/consultants, and founders building on HubSpot — per the PM's note to bias toward technical-leaning users and RevOps over pure developers. Contactability (email + name + company) is a small tiebreaker. Four HubSpot employees who showed up in results were excluded.
+
+Columns
+
+Signal strength = how loud/sustained this person's activity is. Persona fit = how well their title maps to ICP: Strong (explicit RevOps or solutions architect), Good (GTM engineer / consultant / founder building on HubSpot), Adjacent (pure developer — relevant but deprioritized), Unknown (Reddit handle only, no title). Confidence combines signal + persona + whether we can actually reach them.
+
+Caveats
+
+Window is the last 72 hours, not the full 30 days — extendable on request. Friction-signal hits came back at zero, which likely means complainers are using different phrasing; worth widening that keyword set. Several top Reddit participants are handle-only with no email or HubSpot record — valuable as qualitative signal but harder to act on. Shawntenam (#2) and Shawn Tenam (#9) are almost certainly the same person appearing through two different providers. "

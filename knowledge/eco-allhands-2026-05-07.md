@@ -1,4 +1,15 @@
+---
+type: project-doc
+title: "Eco All-Hands Agentic Usability Thread 2026-05-07"
+project: agentic-usability
+created: 2026-05-07
+updated: 2026-08-26
+tags: [agentic-usability, collaborators, eco-all-hands, research]
+---
+
 # Ecosystem All-Hands — Agentic Usability Thread (2026-05-07)
+
+_Project: [[personal-projects/agentic-usability/status|Agentic Usability status]]. Related signal set: [[personal-projects/agentic-usability/knowledge/devrel-community-signals-2026-04|DevRel Community Signals 2026-04]]._
 
 Mark posted about agentic usability research in the Eco all-hands chat. Got significant engagement and surfaced several parallel workstreams.
 
@@ -25,8 +36,8 @@ Mark posted about agentic usability research in the Eco all-hands chat. Got sign
 - **Relevance:** Empirical validation methodology. His model/harness matrix approach maps to pass^k reliability testing.
 
 ### SJ Morris (DevRel)
-- **Offered:** List of agent builders Mark could talk to for research
-- **Action needed:** Follow up if she hasn't DM'd yet.
+- **Delivered:** Common Room data pull of agentic builders (two rounds, April 2026). See `knowledge/devrel-community-signals-2026-04.md` for analysis. Surfaced 6 concrete usability signals mapped to heuristics, plus Shawn Tenam's 65-day MCP vs CLI field data.
+- **Open:** Offered a follow-up pull with different criteria. Mark to send request.
 
 ### Chirag Chadha
 - **Referenced:** Harness research ("if you're not the agent, you're the harness") — https://www.youtube.com/watch?v=Xxuxg8PcBvc

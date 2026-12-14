@@ -1,4 +1,15 @@
+---
+type: project-doc
+title: "Decision: Framework Shape and Positioning for v1"
+project: agentic-usability
+created: 2026-05-05
+updated: 2026-08-26
+tags: [agentic-usability, decision, framework-shape, positioning]
+---
+
 # Decision: Framework shape and positioning for v1
+
+_Project: [[personal-projects/agentic-usability/status|Agentic Usability status]]. Draws on: [[personal-projects/agentic-usability/knowledge/prior-art|Prior Art]], [[personal-projects/agentic-usability/knowledge/frameworks-crosswalk|Frameworks Crosswalk]], [[personal-projects/agentic-usability/heuristics-v0-annotated|Heuristics v0 Annotated]]. Downstream consumers: [[real-projects/agentic-api-quality/status|Agentic API Quality status]], [[real-projects/release-management/status|Release Management status]]._
 
 ## Status
 - Status: proposed
@@ -7,15 +18,15 @@
 
 ## Context
 
-`personal-projects/agentic-usability/` v0 (drafted 2026-05-04) is a flat 10-item heuristics list. Before v1 stabilizes, several structural questions need explicit answers — because the answers determine what v1 looks like, what readout artifact eventually ships, and how the framework cites and is cited.
+`personal-projects/agentic-usability/` v0 (drafted 2026-05-04) is a flat 10-item heuristics list. Before v1 stabilizes, several structural questions need explicit answers, because the answers determine what v1 looks like, what readout artifact eventually ships, and how the framework cites and is cited.
 
 Phase 1 produced three knowledge artifacts that this decision doc draws from:
 
-- `knowledge/prior-art.md` — annotated bibliography
-- `knowledge/frameworks-crosswalk.md` — positioning relative to existing frameworks
-- `heuristics-v0-annotated.md` — v0 pressure-tested against the literature
+- `knowledge/prior-art.md`, annotated bibliography
+- `knowledge/frameworks-crosswalk.md`, positioning relative to existing frameworks
+- `heuristics-v0-annotated.md`, v0 pressure-tested against the literature
 
-This is a Phase 1 (exploration) decision doc — the questions are open. When we resolve them, restructure to Phase 2 (recommendation).
+This is a Phase 1 (exploration) decision doc. The questions are open. When we resolve them, restructure to Phase 2 (recommendation).
 
 ---
 
@@ -33,8 +44,8 @@ Three coherent shapes from prior art:
 
 **What it depends on:**
 
-- Audience (Q3) — internal designers might be served by A; external publication likely benefits from C
-- Time horizon — A is shippable in weeks, C is months
+- Audience (Q3): internal designers might be served by A; external publication likely benefits from C
+- Time horizon: A is shippable in weeks, C is months
 - Whether v1 is the artifact or v1 is the *first step* toward a future artifact
 
 ### Q2. One rubric or two? (Composition with `dx-quality-rubric.md`)
@@ -60,7 +71,7 @@ Three options:
 **What it depends on:**
 
 - Promo narrative timing (if Mark is positioning for principal promo, external publication is a stronger artifact)
-- API IA Study and RM timelines — they need v1 *now* in some form; external publication can wait
+- API IA Study and RM timelines: they need v1 *now* in some form; external publication can wait
 - Resource cost: internal-first is cheaper to maintain
 
 ### Q4. Term — adopt "ACI" / extend it / coin new?
@@ -68,7 +79,7 @@ Three options:
 Three options:
 
 - **A. Adopt SWE-agent's "Agent-Computer Interface."** Inherit recognizability. Heuristics are "for designing a good ACI."
-- **B. Extend ACI with a platform-specific term.** "Agent-Platform Interface (API)" — pun intended. Or "Agent Surface."
+- **B. Extend ACI with a platform-specific term.** "Agent-Platform Interface (API)" (pun intended). Or "Agent Surface."
 - **C. Coin something new.** Gives differentiation but starts the naming fight from zero.
 
 **Default if no strong argument otherwise:** A. Adoption-with-credit is the cheap, low-risk move.
@@ -82,9 +93,29 @@ Two options:
 
 **What it depends on:**
 
-- Q3 (audience) — external publication leans toward A; internal-only can survive on B
-- Time and access — does Mark have access to enough agent failure traces (HubSpot or external) to run a factor analysis?
+- Q3 (audience): external publication leans toward A; internal-only can survive on B
+- Time and access: does Mark have access to enough agent failure traces (HubSpot or external) to run a factor analysis?
 - Resource availability for empirical work
+
+### Q6. Surface hierarchy — equal peers or ranked?
+
+Research since Phase 1 (March 2025 - May 2026) has produced convergent evidence for ranking agent-facing surfaces on usability dimensions rather than treating them as equivalent:
+
+- **Token efficiency:** CLI is 4-35× cheaper than MCP (ScaleKit, Reinhard, Firecrawl, MindStudio)
+- **Reliability:** CLI achieves ~100% tool-use reliability vs ~72% for MCP (multiple sources)
+- **Training data alignment:** LLMs know CLI conventions natively from GitHub/StackOverflow training data; MCP requires custom schema interpretation
+- **Industry signal:** Every major AI lab shipped terminal-native agent runtimes in 2025-26 (Claude Code, Codex CLI, Gemini CLI, Goose, Amp)
+
+MCP's advantages are real but sit in a different category: multi-tenancy, per-user OAuth, audit trails, compliance, and notably structured error format (the one usability dimension where MCP has an edge, per H5).
+
+Two options:
+
+- **A. Equal peers ("APIs, CLIs, and MCP tools").** Current framing. Simple. Doesn't reflect the empirical evidence on usability dimensions.
+- **B. Ranked ("APIs and CLIs as primary surfaces, MCP as governed transport layer").** Reflects the evidence. Scoped to usability dimensions specifically. Doesn't claim CLI is universally better than MCP, just better on the dimensions this framework measures.
+
+**Date decided:** 2026-05-19
+**Decision:** B (APIs and CLIs as primary surfaces, MCP as governed transport layer)
+**Rationale:** Token efficiency data, reliability data, training data alignment, and industry signal all converge. The distinction between usability dimensions (where CLI wins) and governance dimensions (where MCP wins) keeps the positioning honest.
 
 ---
 
@@ -94,9 +125,10 @@ Pre-staged from the literature scan, *not* decided. Mark drives.
 
 - **Q1 (shape):** Lean toward B (heuristics + dimensions). A is too thin for promo / publication; C is too heavy for current resourcing.
 - **Q2 (rubrics):** Lean toward A (two composable). The literature suggests agent and human DX genuinely diverge on some heuristics (token economy, idempotency declaration), so unifying loses signal.
-- **Q3 (audience):** Lean toward C (both, sequenced — internal first). API IA Study + RM need v1 in months, not quarters; external publication can build on validated internal use.
+- **Q3 (audience):** Lean toward C (both, sequenced, internal first). API IA Study + RM need v1 in months, not quarters; external publication can build on validated internal use.
 - **Q4 (term):** Lean toward A (adopt ACI with credit).
 - **Q5 (derivation):** Lean toward B for v1, with explicit roadmap to A for v2 if external publication becomes a goal. Honest framing in v1: "this is opinion-plus-literature; a future version will run a Nielsen-style derivation."
+- **Q6 (surface hierarchy):** Decided B (2026-05-19). APIs and CLIs as primary surfaces, MCP as governed transport layer. Evidence-based, scoped to usability dimensions.
 
 ---
 
@@ -135,14 +167,14 @@ What follows from this decision:
 What's out of scope of this decision:
 
 - Whether to produce `/heuristic-eval` skill at all (yes, in any of the options)
-- Whether to do worked examples on HubSpot surfaces (yes, in any option — only the count and depth changes)
+- Whether to do worked examples on HubSpot surfaces (yes, in any option; only the count and depth changes)
 - Specific heuristic wording for v1 (separate decision after this one)
 
 Risks to watch:
 
 - **Option B drift to Option C.** Heuristics + dimensions can creep into "heuristics + dimensions + patterns + workbook" if not held tight.
 - **Option A under-investment** if Mark needs an external artifact for promo.
-- **Q5 honesty.** If v1 is opinion-derived, say so plainly — don't oversell as research.
+- **Q5 honesty.** If v1 is opinion-derived, say so plainly. Don't oversell as research.
 
 ## Next steps
 
@@ -155,10 +187,10 @@ After this doc resolves to Phase 2 (recommendation):
 
 ## Related
 
-- `heuristics-v0-annotated.md` — v0 pressure-tested against literature
-- `knowledge/prior-art.md` — annotated bibliography
-- `knowledge/frameworks-crosswalk.md` — positioning relative to existing frameworks
-- `knowledge/concepts-glossary.md` — vocabulary v1 must speak
-- `real-projects/api-ia-study/status.md` — downstream consumer
-- `real-projects/release-management/status.md` — downstream consumer
-- `knowledge/strategy-docs/cpto-vision-2026-05.md` — strategic trigger
+- `heuristics-v0-annotated.md`, v0 pressure-tested against literature
+- `knowledge/prior-art.md`, annotated bibliography
+- `knowledge/frameworks-crosswalk.md`, positioning relative to existing frameworks
+- `knowledge/concepts-glossary.md`, vocabulary v1 must speak
+- `real-projects/api-ia-study/status.md`, downstream consumer
+- `real-projects/release-management/status.md`, downstream consumer
+- `knowledge/strategy-docs/cpto-vision-2026-05.md`, strategic trigger
