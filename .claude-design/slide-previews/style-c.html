@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Style C: Terminal Green</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; }
+
+.slide {
+    width: 100vw; height: 100vh; height: 100dvh;
+    background: #0d1117;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: clamp(2rem, 5vw, 5rem);
+    position: relative; overflow: hidden;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.slide::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(57, 211, 83, 0.02) 2px,
+        rgba(57, 211, 83, 0.02) 4px
+    );
+    pointer-events: none;
+}
+
+.slide::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(0,0,0,0.4) 100%);
+    pointer-events: none;
+}
+
+.prompt-line {
+    font-size: clamp(0.6rem, 0.9vw, 0.75rem);
+    color: #8b949e;
+    margin-bottom: clamp(0.5rem, 1vh, 1rem);
+    position: relative; z-index: 1;
+    animation: typeIn 0.4s ease-out 0.2s both;
+}
+.prompt-line span { color: #39d353; }
+
+h1 {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: clamp(1.8rem, 4.5vw, 3.5rem);
+    color: #e6edf3;
+    line-height: 1.1;
+    margin-bottom: clamp(1rem, 2vh, 2rem);
+    position: relative; z-index: 1;
+    animation: typeIn 0.4s ease-out 0.4s both;
+}
+h1 .green { color: #39d353; }
+
+.question {
+    font-size: clamp(0.8rem, 1.3vw, 1rem);
+    color: #8b949e;
+    line-height: 1.6;
+    max-width: 700px;
+    border-left: 2px solid #39d353;
+    padding-left: clamp(0.75rem, 1.5vw, 1.25rem);
+    margin-bottom: clamp(1.5rem, 3vh, 3rem);
+    position: relative; z-index: 1;
+    animation: typeIn 0.4s ease-out 0.6s both;
+}
+
+.meta-block {
+    display: flex; gap: clamp(1rem, 2vw, 2rem);
+    position: relative; z-index: 1;
+    animation: typeIn 0.4s ease-out 0.8s both;
+}
+
+.meta-item {
+    font-size: clamp(0.55rem, 0.8vw, 0.7rem);
+    color: #484f58;
+}
+.meta-item .value { color: #8b949e; }
+
+.cursor {
+    display: inline-block;
+    width: 8px; height: clamp(1rem, 1.5vw, 1.2rem);
+    background: #39d353;
+    margin-left: 4px;
+    vertical-align: text-bottom;
+    animation: blink 1s step-end infinite;
+}
+
+.badge {
+    position: absolute;
+    top: clamp(1.5rem, 3vw, 3rem);
+    right: clamp(1.5rem, 3vw, 3rem);
+    font-size: clamp(0.5rem, 0.7vw, 0.6rem);
+    color: #0d1117;
+    background: #39d353;
+    padding: 3px 10px;
+    border-radius: 2px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    z-index: 1;
+    animation: typeIn 0.4s ease-out 0.3s both;
+}
+
+@keyframes typeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes blink {
+    50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; }
+    .cursor { animation: none; opacity: 1; }
+}
+</style>
+</head>
+<body>
+<section class="slide">
+    <span class="badge">For feedback</span>
+    <div class="prompt-line"><span>$</span> cat framework.md</div>
+    <h1>Agent usability<br>heuristics<span class="cursor"></span></h1>
+    <div class="question">What makes an API or CLI easier or harder for an agent to reason about and use effectively?</div>
+    <div class="meta-block">
+        <div class="meta-item">author <span class="value">mark.hazlewood</span></div>
+        <div class="meta-item">version <span class="value">v0</span></div>
+        <div class="meta-item">date <span class="value">2026-05</span></div>
+        <div class="meta-item">status <span class="value">working-draft</span></div>
+    </div>
+</section>
+</body>
+</html>

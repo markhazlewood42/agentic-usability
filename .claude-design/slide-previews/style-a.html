@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Style A: Creative Voltage</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; background: #1a1a2e; }
+
+.slide {
+    width: 100vw; height: 100vh; height: 100dvh;
+    display: flex; position: relative; overflow: hidden;
+}
+
+.left-panel {
+    width: 45%; height: 100%; background: #0066ff;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: clamp(2rem, 4vw, 4rem);
+    position: relative;
+}
+
+.left-panel::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(circle at 30% 70%, rgba(212, 255, 0, 0.15) 0%, transparent 50%);
+}
+
+.right-panel {
+    width: 55%; height: 100%; background: #1a1a2e;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: clamp(2rem, 4vw, 4rem);
+    position: relative;
+}
+
+.right-panel::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+}
+
+.label {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(0.6rem, 1vw, 0.8rem);
+    color: rgba(255,255,255,0.6);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: clamp(0.5rem, 1vh, 1rem);
+    position: relative;
+    animation: fadeUp 0.6s ease-out 0.2s both;
+}
+
+h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2rem, 5vw, 4rem);
+    color: #fff;
+    line-height: 1.05;
+    position: relative;
+    animation: fadeUp 0.6s ease-out 0.4s both;
+}
+
+.neon-badge {
+    display: inline-block;
+    background: #d4ff00;
+    color: #1a1a2e;
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(0.55rem, 0.9vw, 0.75rem);
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 2px;
+    margin-bottom: clamp(0.5rem, 1vh, 1rem);
+    position: relative;
+    animation: fadeUp 0.6s ease-out 0.3s both;
+}
+
+.question {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1rem, 2.2vw, 1.6rem);
+    color: rgba(255,255,255,0.85);
+    line-height: 1.4;
+    border-left: 3px solid #d4ff00;
+    padding-left: clamp(0.75rem, 1.5vw, 1.25rem);
+    margin-bottom: clamp(1rem, 2vh, 2rem);
+    position: relative;
+    animation: fadeUp 0.6s ease-out 0.6s both;
+}
+
+.meta {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(0.55rem, 0.8vw, 0.7rem);
+    color: rgba(255,255,255,0.4);
+    position: relative;
+    animation: fadeUp 0.6s ease-out 0.8s both;
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+<section class="slide">
+    <div class="left-panel">
+        <span class="label">Working framework · v0 · May 2026</span>
+        <h1>Agent usability heuristics</h1>
+    </div>
+    <div class="right-panel">
+        <span class="neon-badge">FOR FEEDBACK</span>
+        <div class="question">What makes an API or CLI easier or harder for an agent to reason about and use effectively?</div>
+        <div class="meta">Mark Hazlewood · Staff Product Designer · Developer Product Group</div>
+    </div>
+</section>
+</body>
+</html>
